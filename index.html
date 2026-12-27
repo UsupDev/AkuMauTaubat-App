@@ -1,0 +1,3187 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c1513">
+<title>Jadwal Salat</title>
+<script>
+(function(){
+  try{
+    var t = localStorage.getItem('theme');
+    var light = t === 'light' || (t === null && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
+    if(light){
+      document.documentElement.classList.add('light');
+      var m = document.querySelector('meta[name="theme-color"]');
+      if(m) m.setAttribute('content','#e9eef5');
+    }
+  }catch(e){}
+})();
+</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-ms-overflow-style:none;scrollbar-width:none}
+*::-webkit-scrollbar{display:none;width:0;height:0}
+:root{
+  --bg:#0b1412;--surface:#121e1b;--card:#15221f;--card2:#1a2926;--sub:#1a2925;
+  --line:#243833;--text:#f2f7f5;--muted:#93a8a1;--emerald:#10b981;--emerald2:#34d399;
+  --banner:#113d30;--banner-line:#1e6e54;
+  --shadow:0 2px 10px rgba(0,0,0,.22);--hero-1:#0f4c3a;--hero-2:#0f4c3a;
+  --nav-bg:#13201d;--nav-border:#253a35;--nav-shadow:0 6px 20px rgba(0,0,0,.32);
+  --pill-bg:#1b4d3e;--pill-border:#277058;--pill-shadow:none;
+  --tab-inactive:#8ba19a;--tab-active:#ecfdf5;--arab-scale:1;
+}
+html.light,body.light{
+  --bg:#f1f5f3;--surface:#ffffff;--card:#ffffff;--card2:#f7faf8;--sub:#edf2ef;
+  --line:#dce5e0;--text:#0f1d18;--muted:#5c7068;--emerald:#059669;--emerald2:#059669;
+  --banner:#e3f6ee;--banner-line:#8ed5b6;
+  --shadow:0 2px 8px rgba(15,29,24,.06);--hero-1:#0b6b4f;--hero-2:#0b6b4f;
+  --nav-bg:#ffffff;--nav-border:#d7e1dc;--nav-shadow:0 6px 20px rgba(15,29,24,.08);
+  --pill-bg:#e1f3eb;--pill-border:#b7e2ce;--pill-shadow:none;
+  --tab-inactive:#5f726b;--tab-active:#065f46;
+}
+html,body{height:100%;width:100%;overflow:hidden;background:var(--bg)}
+body{
+  font-family:"Plus Jakarta Sans",system-ui,-apple-system,sans-serif;color:var(--text);
+  -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;
+}
+input,textarea,select,article,.arabic{user-select:text;-webkit-user-select:text}
+.hidden{display:none!important}
+.bg-layer{position:fixed;inset:0;z-index:0;pointer-events:none;background:var(--bg)}
+
+/* APP SHELL: HERO FIXED, MAIN SCROLLABLE */
+.app-shell{position:relative;z-index:1;display:flex;flex-direction:column;height:100%;max-height:100dvh;max-width:460px;margin:0 auto;overflow:hidden;background:var(--bg)}
+.top{flex:0 0 auto;position:relative;z-index:30;padding:calc(8px + env(safe-area-inset-top)) 14px 6px}
+.hero{position:relative;overflow:hidden;border-radius:20px;padding:12px 16px 14px;contain:paint;
+  background:var(--hero-1);border:1px solid rgba(255,255,255,.10);color:#eafff7}
+.hero:before{content:"";position:absolute;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%2334d399' stroke-opacity='.10'%3E%3Cpath d='M40 8c8 10 8 18 0 28-8-10-8-18 0-28z'/%3E%3Cpath d='M40 44c8 10 8 18 0 28-8-10-8-18 0-28z'/%3E%3Cpath d='M8 40c10-8 18-8 28 0-10 8-18 8-28 0z'/%3E%3Cpath d='M44 40c10-8 18-8 28 0-10 8-18 8-28 0z'/%3E%3C/g%3E%3C/svg%3E");
+  background-size:80px 80px;opacity:.75;pointer-events:none}
+.hero>*:not(.water):not(.hero-glow){position:relative;z-index:1}
+.hero-glow{display:none}
+.hero-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hero-brand{display:inline-flex;align-items:center;gap:8px;font-weight:800;letter-spacing:-.01em;font-size:15.5px;color:#fff;white-space:nowrap}
+.hero-brand i{width:18px;height:18px;border-radius:50%;border:2.5px solid #fff;display:inline-block;position:relative;flex-shrink:0}
+.hero-brand i:after{content:"";position:absolute;inset:3px;border-radius:50%;background:#34d399}
+.hero-loc-btn{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:4px 10px;border-radius:99px;
+  background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);color:#e6f7f0;font-size:12px;font-weight:600;
+  font-family:inherit;cursor:pointer;white-space:nowrap;max-width:58%;transition:transform .16s cubic-bezier(.22,1,.36,1),background .16s ease}
+.hero-loc-btn:active{transform:scale(.95);background:rgba(255,255,255,.20)}
+.hero-loc-btn span.loc-name{overflow:hidden;text-overflow:ellipsis}
+.hero-loc-btn b{color:#6ee7b7;font-weight:700;flex-shrink:0}
+.count{font-size:26px;font-weight:800;text-align:center;margin-top:8px;letter-spacing:-.025em;color:#fff;font-variant-numeric:tabular-nums;line-height:1.15}
+.sub-count{font-size:12.5px;text-align:center;color:#c2e5d9;margin-top:4px;font-variant-numeric:tabular-nums;font-weight:500}
+.hero-date{font-size:12px;text-align:center;color:#dff6ee;margin-top:5px;font-weight:600;opacity:.92}
+.water{position:absolute;left:0;right:0;bottom:0;height:var(--p,0%);background:rgba(52,211,153,.12);z-index:0;transition:height .5s cubic-bezier(.22,1,.36,1)}
+.water:before{content:"";position:absolute;left:-50%;top:-10px;width:200%;height:20px;will-change:transform;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 28' preserveAspectRatio='none'%3E%3Cpath d='M0 14Q25 4 50 14T100 14T150 14T200 14V16H0Z' fill='%2334d399' fill-opacity='.22'/%3E%3C/svg%3E") repeat-x 0 0/50% 100%;
+  animation:wave 10s linear infinite}
+body.page-hidden .water:before{animation-play-state:paused}
+@keyframes wave{from{transform:translate3d(0,0,0)}to{transform:translate3d(25%,0,0)}}
+
+/* COMPACT HERO (Al-Qur'an list) & ULTRA-COMPACT FULL-SCREEN (Surah reader) */
+body.quran-compact .top{padding:calc(6px + env(safe-area-inset-top)) 14px 6px}
+body.quran-compact .hero{padding:9px 14px 10px;border-radius:16px}
+body.quran-compact .hero-brand{font-size:13.5px}
+body.quran-compact .hero-brand i{width:15px;height:15px;border-width:2px}
+body.quran-compact .hero-loc-btn{min-height:28px;padding:2px 9px;font-size:11px}
+body.quran-compact .count{font-size:18px;margin-top:4px;display:inline-block;margin-right:8px}
+body.quran-compact .sub-count{display:inline-block;font-size:11px;margin-top:0}
+body.quran-compact .hero-date,body.quran-compact .hero-glow{display:none}
+
+body.quran-full .top{padding:calc(6px + env(safe-area-inset-top)) 10px 4px}
+body.quran-full .hero{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 14px;border-radius:99px}
+body.quran-full .hero-head{flex:0 0 auto}
+body.quran-full .hero-brand{font-size:12px;gap:6px}
+body.quran-full .hero-brand i{width:13px;height:13px;border-width:2px}
+body.quran-full .hero-loc-btn,body.quran-full .hero-date,body.quran-full .hero-glow,body.quran-full .water{display:none}
+body.quran-full .count{font-size:13px;margin:0;white-space:nowrap}
+body.quran-full .sub-count{font-size:10.5px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.quran-full main{padding:4px 10px calc(30px + env(safe-area-inset-bottom))}
+body.quran-full nav{opacity:0;transform:translate3d(0,120%,0);pointer-events:none}
+body.hide-latin .ayah-latin{display:none}
+body.hide-arti .ayah-arti{display:none}
+
+main{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;
+  padding:8px 14px calc(102px + env(safe-area-inset-bottom));position:relative;z-index:1}
+/* Flat opaque cards — fast scrolling, zero blur overhead */
+.glass{background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow)}
+.card{border-radius:18px;padding:15px;margin-top:12px}
+.card:first-child{margin-top:0}
+.panel{contain:layout style;will-change:transform,opacity;animation:panelIn .24s cubic-bezier(.22,1,.36,1)}
+.panel.from-right{animation:panelFromRight .24s cubic-bezier(.22,1,.36,1)}
+.panel.from-left{animation:panelFromLeft .24s cubic-bezier(.22,1,.36,1)}
+.surah-row-wrap,.ayah-card,.news-card{content-visibility:auto;contain-intrinsic-size:74px}
+@keyframes panelIn{from{opacity:0;transform:translate3d(0,8px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes panelFromRight{from{opacity:0;transform:translate3d(20px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes panelFromLeft{from{opacity:0;transform:translate3d(-20px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes streakPop{0%{transform:scale(.92)}55%{transform:scale(1.07)}100%{transform:scale(1)}}
+
+/* DEVELOPER INFO PAGE (UsupYete DEV) */
+.dev-top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.dev-back{width:40px;height:40px;flex:0 0 40px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);color:var(--text);font-size:18px;cursor:pointer}
+html.light .dev-back,body.light .dev-back{background:#fff;border-color:rgba(15,23,42,.12)}
+.dev-top h2{font-size:20px;font-weight:700;letter-spacing:-.015em}
+.dev-hero-card{position:relative;overflow:hidden;border-radius:28px;padding:22px 22px 24px;background:#ffffff;color:#0f172a;
+  box-shadow:0 6px 0 rgba(148,163,184,.58),0 18px 34px -16px rgba(0,0,0,.55);margin-bottom:20px}
+html.light .dev-hero-card,body.light .dev-hero-card{box-shadow:0 6px 0 rgba(148,163,184,.40),0 16px 30px -16px rgba(15,23,42,.22)}
+.dev-hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;position:relative;z-index:1}
+.dev-app-icon{width:76px;height:76px;border-radius:22px;background:#080808;display:grid;place-items:center;
+  color:#d9b46c;font-family:Amiri,'Noto Naskh Arabic',serif;font-size:38px;line-height:1;box-shadow:0 10px 20px -10px rgba(0,0,0,.45)}
+.dev-app-label{font-size:14px;font-weight:600;color:#475569}
+.dev-wave-bg{position:absolute;right:-6px;top:38px;width:62%;height:120px;pointer-events:none;opacity:.85}
+.dev-credit{position:relative;z-index:1;margin-top:42px}
+.dev-credit small{display:block;font-size:14px;color:#64748b;font-weight:500}
+.dev-credit b{display:block;font-size:30px;font-weight:800;letter-spacing:-.025em;color:#0a0a0a;margin-top:4px;line-height:1.1}
+.dev-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 4px;
+  border-bottom:1px solid rgba(52,211,153,.14);color:var(--text);text-decoration:none;font-size:15px;font-weight:600}
+.dev-row:last-child{border-bottom:0}
+.dev-row span.dev-val{color:var(--muted);font-weight:500;font-size:14.5px}
+.dev-desc{padding:12px 4px 16px;font-size:14px;line-height:1.6;color:var(--muted)}
+.dev-sec-head{font-size:13.5px;color:var(--muted);font-weight:600;padding:8px 4px 10px;border-bottom:1px solid rgba(52,211,153,.14)}
+.dev-link-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 4px;
+  border-bottom:1px solid rgba(52,211,153,.14);color:var(--text);text-decoration:none;font-size:15px;font-weight:600;transition:opacity .15s ease}
+.dev-link-row:active{opacity:.65}
+.dev-link-row span.dev-handle{color:var(--emerald2);font-weight:500;font-size:14px}
+html.light .dev-link-row span.dev-handle,body.light .dev-link-row span.dev-handle{color:#047857}
+
+.menu-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 6px}
+.menu-item{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;color:inherit;
+  cursor:pointer;padding:4px 2px;min-height:76px;font-family:inherit;transition:transform .16s cubic-bezier(.22,1,.36,1)}
+.menu-item:active{transform:scale(.92)}
+.menu-ico{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;
+  background:var(--sub);border:1px solid var(--line)}
+html.light .menu-ico,body.light .menu-ico{background:var(--sub);border-color:var(--line)}
+.menu-ico svg{width:23px;height:23px}
+.menu-item span.lbl{font-size:11px;font-weight:600;color:var(--text);text-align:center;line-height:1.25;opacity:.92}
+
+.search-bar{display:flex;align-items:center;gap:8px;margin-top:14px;padding:4px 6px 4px 12px;min-height:46px;
+  border-radius:14px;background:var(--sub);border:1px solid var(--line);color:var(--muted)}
+.search-bar input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--text);font-size:13.5px;font-family:inherit;padding:8px 0}
+.search-bar input::placeholder{color:var(--muted);opacity:.8}
+.search-btn{min-width:36px;min-height:36px;border-radius:10px;display:grid;place-items:center;border:0;background:transparent;color:var(--muted);cursor:pointer;transition:transform .14s ease}
+.search-btn:active{transform:scale(.92)}
+.search-btn.primary{background:rgba(16,185,129,.16);color:var(--emerald2)}
+html.light .search-btn.primary,body.light .search-btn.primary{background:rgba(5,150,105,.12);color:var(--emerald)}
+
+.promo{display:flex;align-items:center;gap:12px;margin-top:12px;padding:11px 13px;border-radius:14px;
+  background:#0f4c3a;border:1px solid #1f6b54;color:#d6f5e8;font-weight:600;font-size:12.5px;line-height:1.35}
+.promo .badge{background:#fff;color:#0f4c3a;font-size:9.5px;font-weight:800;padding:6px 8px;border-radius:9px;line-height:1.1;text-align:center;flex-shrink:0}
+html.light .promo,body.light .promo{background:#0b6b4f;border-color:#0b6b4f;color:#ecfdf5}
+
+h2{font-size:16px;font-weight:700;letter-spacing:-.01em}
+h3{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.sec{margin-top:12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.muted{font-size:12px;color:var(--muted);line-height:1.5}
+.center{text-align:center}
+
+/* STREAK SALAT */
+.streak-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.streak-badge{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:99px;font-size:12px;font-weight:800;
+  background:rgba(16,185,129,.16);border:1px solid rgba(52,211,153,.35);color:var(--emerald2);font-variant-numeric:tabular-nums}
+html.light .streak-badge,body.light .streak-badge{background:#e1f3eb;border-color:#9bdab9;color:#065f46}
+.streak-badge.pop{animation:streakPop .32s cubic-bezier(.22,1.4,.36,1)}
+.streak-meta{display:flex;align-items:center;justify-content:space-between;margin-top:8px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.streak-meta b{color:var(--text);font-weight:700}
+.streak-bar{height:7px;border-radius:99px;background:var(--sub);border:1px solid var(--line);overflow:hidden;margin-top:6px}
+.streak-fill{height:100%;width:0%;border-radius:99px;background:var(--emerald);transition:width .36s cubic-bezier(.22,1,.36,1)}
+.streak-checks{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:12px}
+.streak-chk{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:58px;padding:7px 2px;
+  border-radius:13px;background:var(--sub);border:1px solid var(--line);color:var(--muted);font-size:10.5px;font-weight:700;cursor:pointer;
+  transition:transform .16s cubic-bezier(.22,1,.36,1),background .18s ease,border-color .18s ease,color .18s ease}
+.streak-chk:active{transform:scale(.93)}
+.streak-chk i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:800;
+  border:1.5px solid var(--line);background:var(--card);color:transparent;transition:background .18s ease,border-color .18s ease,color .18s ease,transform .2s cubic-bezier(.22,1.4,.36,1)}
+.streak-chk.done{background:rgba(16,185,129,.16);border-color:rgba(52,211,153,.45);color:var(--emerald2)}
+html.light .streak-chk.done,body.light .streak-chk.done{background:#e1f3eb;border-color:#7ccca7;color:#065f46}
+.streak-chk.done i{background:var(--emerald);border-color:var(--emerald);color:#fff;transform:scale(1.04)}
+.streak-chk.pop{animation:streakPop .28s cubic-bezier(.22,1.4,.36,1)}
+.streak-days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px;padding-top:11px;border-top:1px solid var(--line)}
+.streak-day{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;color:var(--muted);font-weight:600}
+.streak-day i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:10px;font-weight:800;
+  background:var(--sub);border:1.5px solid var(--line);color:var(--muted);transition:background .2s ease,border-color .2s ease,color .2s ease}
+.streak-day.partial i{border-color:var(--emerald);color:var(--emerald2);background:rgba(16,185,129,.12)}
+.streak-day.full i{background:var(--emerald);border-color:var(--emerald);color:#fff}
+.streak-day.today span{color:var(--text);font-weight:800}
+.streak-day.today i{box-shadow:0 0 0 2px rgba(16,185,129,.28)}
+
+.prayer{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-radius:12px;font-size:14px;
+  font-weight:500;font-variant-numeric:tabular-nums;margin-bottom:6px;background:var(--sub);border:1px solid var(--line);
+  transition:background .2s ease,border-color .2s ease,color .2s ease}
+.prayer:last-child{margin-bottom:0}
+.prayer.on{background:#0f4c3a;color:#ecfdf5;font-weight:700;border-color:#26735b}
+html.light .prayer.on,body.light .prayer.on{background:#0b6b4f;border-color:#0b6b4f}
+.prayer-next{font-size:10px;margin-left:8px;color:#6ee7b7;font-weight:700;letter-spacing:.04em}
+
+input[type=search],input[type=text],input[type=number],select{
+  width:100%;margin:8px 0;padding:11px 14px;min-height:44px;border-radius:12px;border:1px solid var(--line);
+  background:var(--sub);font-size:13.5px;font-family:inherit;color:var(--text);outline:0;transition:border-color .16s ease;
+}
+input[type=search]:focus,input[type=text]:focus,input[type=number]:focus,select:focus{border-color:var(--emerald)}
+.search-bar input[type=search]{
+  flex:1;width:auto;min-width:0;min-height:0;margin:0;padding:8px 0;border:0;border-radius:0;background:none;
+}
+.search-bar input[type=search]:focus{border-color:transparent}
+.list{max-height:380px;overflow-y:auto;padding-right:2px}
+
+button,.btn{font-family:inherit;border:0;cursor:pointer;color:inherit;background:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:8px 15px;
+  border-radius:99px;font-size:12.5px;font-weight:700;background:var(--sub);border:1px solid var(--line);
+  white-space:nowrap;text-decoration:none;transition:transform .16s cubic-bezier(.22,1,.36,1),background .16s ease}
+.btn:active{transform:scale(.95)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+html.light .btn,body.light .btn{background:var(--sub);border-color:var(--line)}
+.dark{background:#111827;color:#fff;border-color:#263244}
+.emerald{background:#0f4c3a;color:#ecfdf5;border:1px solid #26735b}
+html.light .emerald,body.light .emerald{background:#0b6b4f;border-color:#0b6b4f;color:#ecfdf5}
+.red{color:#f87171;border-color:rgba(248,113,113,.35)}
+html.light .red,body.light .red{color:#dc2626;border-color:rgba(220,38,38,.28)}
+
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:52px;text-align:left;
+  padding:12px 14px;margin-bottom:6px;border-radius:12px;background:var(--sub);border:1px solid var(--line);font-size:13.5px;font-weight:500;
+  transition:transform .15s cubic-bezier(.22,1,.36,1),border-color .15s ease}
+.item:active{transform:scale(.985)}
+.item small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px;font-weight:400}
+.item .arrow{color:var(--emerald2);font-weight:800;font-size:18px;line-height:1}
+
+.cat-row{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;text-align:left;padding:12px 14px;margin-bottom:8px;
+  border-radius:14px;background:var(--sub);border:1px solid var(--line);cursor:pointer;font-family:inherit;color:inherit;
+  transition:transform .15s cubic-bezier(.22,1,.36,1),border-color .15s ease}
+.cat-row:active{transform:scale(.985)}
+.cat-row:last-child{margin-bottom:0}
+.cat-ico{width:44px;height:44px;flex:0 0 44px;border-radius:13px;display:grid;place-items:center;
+  background:var(--card);border:1px solid var(--line)}
+html.light .cat-ico,body.light .cat-ico{background:#fff;border-color:var(--line)}
+.cat-ico svg{width:22px;height:22px}
+.cat-info{flex:1;min-width:0}
+.cat-info b{display:block;font-size:14px;font-weight:700}
+.cat-info small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+
+.azan-row{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;text-align:left;padding:10px 12px;margin-bottom:8px;
+  border-radius:13px;background:var(--sub);border:1px solid var(--line);cursor:pointer;font-family:inherit;color:inherit;
+  transition:transform .15s cubic-bezier(.22,1,.36,1),border-color .16s ease,background .16s ease}
+.azan-row:active{transform:scale(.985)}
+.azan-row.active{border-color:var(--emerald);background:rgba(16,185,129,.12)}
+.azan-play{width:38px;height:38px;border-radius:50%;flex:0 0 38px;display:grid;place-items:center;font-size:13px;
+  background:var(--card);color:var(--emerald2);border:1px solid var(--line)}
+html.light .azan-play,body.light .azan-play{background:#fff;color:var(--emerald);border-color:var(--line)}
+.azan-row.active .azan-play{background:var(--emerald);border-color:var(--emerald);color:#fff}
+.azan-info{flex:1;min-width:0}
+.azan-info b{display:block;font-size:13.5px;font-weight:600}
+.azan-info small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+
+.arabic{font-family:Amiri,'Noto Naskh Arabic','Traditional Arabic',serif;font-size:calc(27px * var(--arab-scale,1));line-height:2.05;text-align:right;margin:14px 0;color:var(--text)}
+article p{font-size:14px;line-height:1.7;margin-bottom:8px}
+.set{padding:14px 0;border-bottom:1px solid var(--line)}
+.set:last-child{border-bottom:0}
+#custom-audio-name{max-width:160px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+
+.switch{position:relative;width:54px;height:30px;flex:0 0 54px;display:inline-block;border-radius:99px}
+.switch input{opacity:0;width:0;height:0;position:absolute}
+.switch span{position:absolute;inset:0;border-radius:99px;cursor:pointer;
+  background:#283b36;border:1px solid #354e47;
+  transition:background .22s cubic-bezier(.22,1,.36,1),border-color .22s ease}
+html.light .switch span,body.light .switch span{background:#d4ded9;border-color:#c2cfc9}
+.switch span:before{content:"";position:absolute;height:24px;width:24px;left:2px;top:2px;border-radius:50%;
+  background:#fff;transition:transform .24s cubic-bezier(.22,1.25,.36,1)}
+.switch input:checked + span{background:var(--emerald);border-color:var(--emerald)}
+.switch input:checked + span:before{transform:translate3d(24px,0,0)}
+
+#compass-ring{width:210px;height:210px;margin:12px auto 20px;border-radius:50%;border:3px solid var(--line);position:relative;background:var(--sub);transition:border-color .2s ease}
+#compass-ring.border-emerald-500{border-color:#10b981}
+#compass-dial,.needle{position:absolute;inset:0}
+#compass-dial b{position:absolute;font-size:12px;font-weight:800;width:20px;height:20px;display:grid;place-items:center}
+#compass-dial b.n{top:8px;left:50%;transform:translateX(-50%);color:#ef4444}
+#compass-dial b.s{bottom:8px;left:50%;transform:translateX(-50%);color:var(--muted)}
+#compass-dial b.e{right:8px;top:50%;transform:translateY(-50%);color:var(--muted)}
+#compass-dial b.w{left:8px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.needle i{position:absolute;left:calc(50% - 3px);top:28px;height:76px;width:6px;border-radius:9px;background:#10b981}
+.needle:after{content:"";position:absolute;left:calc(50% - 6px);top:calc(50% - 6px);width:12px;height:12px;border-radius:50%;background:var(--text);border:2px solid var(--emerald)}
+#device-pointer{position:absolute;top:-12px;left:50%;transform:translateX(-50%);border:7px solid transparent;border-top:0;border-bottom:12px solid #94a3b8}
+#device-pointer.border-b-emerald-600{border-bottom-color:#10b981}
+
+#status-banner{position:fixed;left:50%;transform:translate3d(-50%,0,0);bottom:calc(max(16px,env(safe-area-inset-bottom)) + 78px);z-index:60;
+  width:min(410px,calc(100% - 28px));padding:11px 16px;border-radius:14px;font-size:12.5px;font-weight:600;text-align:center;
+  background:var(--card);border:1px solid var(--line);color:var(--text);box-shadow:0 8px 24px rgba(0,0,0,.28);
+  animation:panelIn .2s cubic-bezier(.22,1,.36,1)}
+#status-banner.good{background:var(--banner);border-color:var(--banner-line)}
+
+/* ===== NEWS CARDS (HOME) ===== */
+.news-card{display:flex;align-items:flex-start;gap:12px;width:100%;text-align:left;padding:12px 13px;margin-bottom:9px;
+  border-radius:16px;background:var(--sub);border:1px solid var(--line);cursor:pointer;font-family:inherit;color:inherit;
+  transition:transform .14s ease,border-color .2s ease}
+.news-card:last-child{margin-bottom:0}
+.news-card:active{transform:scale(.985)}
+.news-body{flex:1;min-width:0}
+.news-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px}
+.news-tag{font-size:9.5px;font-weight:800;letter-spacing:.03em;padding:2px 7px;border-radius:99px;
+  background:rgba(16,185,129,.16);color:var(--emerald2);text-transform:uppercase}
+html.light .news-tag,body.light .news-tag{background:rgba(5,150,105,.12);color:var(--emerald)}
+.news-time{font-size:10.5px;color:var(--muted)}
+.news-title{display:block;font-size:13.5px;font-weight:700;line-height:1.38;color:var(--text)}
+.news-excerpt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  font-size:11.5px;color:var(--muted);line-height:1.45;margin-top:4px}
+.news-src{font-size:10.5px;color:var(--emerald2);font-weight:600;margin-top:5px}
+html.light .news-src,body.light .news-src{color:var(--emerald)}
+.news-link{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:14px;
+  min-height:44px;padding:10px 16px;border-radius:99px;font-size:12.5px;font-weight:700;text-decoration:none}
+
+/* ===== AL-QURAN ===== */
+.surah-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 13px;margin-bottom:7px;
+  border-radius:16px;background:var(--sub);border:1px solid var(--line);cursor:pointer;font-family:inherit;color:inherit;
+  transition:transform .14s ease}
+.surah-row:last-child{margin-bottom:0}
+.surah-row:active{transform:scale(.985)}
+.surah-num{width:36px;height:36px;flex:0 0 36px;border-radius:12px;display:grid;place-items:center;font-size:12px;font-weight:800;
+  background:radial-gradient(circle at 35% 25%,#1e3a32,#12241f);border:1px solid rgba(52,211,153,.28);color:#6ee7b7}
+html.light .surah-num,body.light .surah-num{background:linear-gradient(160deg,#ecfdf5,#d1fae5);border-color:rgba(5,150,105,.24);color:#047857}
+.surah-info{flex:1;min-width:0}
+.surah-info b{display:block;font-size:13.5px;font-weight:700;color:var(--text)}
+.surah-info small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.surah-arab{font-family:Amiri,'Noto Naskh Arabic','Traditional Arabic',serif;font-size:21px;line-height:1.4;color:var(--emerald2);flex-shrink:0}
+html.light .surah-arab,body.light .surah-arab{color:var(--emerald)}
+.bismillah{font-family:Amiri,'Noto Naskh Arabic','Traditional Arabic',serif;font-size:26px;text-align:center;line-height:2;
+  padding:10px 8px;margin:10px 0 4px;border-radius:16px;background:var(--sub);border:1px solid var(--line);color:var(--text)}
+.ayah-card{padding:14px 12px;border-bottom:1px solid var(--line)}
+.ayah-card:last-child{border-bottom:0}
+.ayah-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.ayah-no{min-width:28px;height:28px;padding:0 8px;border-radius:99px;display:inline-flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:800;background:rgba(16,185,129,.16);color:var(--emerald2)}
+html.light .ayah-no,body.light .ayah-no{background:rgba(5,150,105,.12);color:var(--emerald)}
+.ayah-arab{font-family:Amiri,'Noto Naskh Arabic','Traditional Arabic',serif;font-size:calc(26px * var(--arab-scale,1));line-height:2.1;text-align:right;margin:6px 0;color:var(--text);user-select:text;-webkit-user-select:text}
+.ayah-latin{font-size:12px;color:var(--emerald2);line-height:1.6;margin-top:4px;user-select:text;-webkit-user-select:text}
+html.light .ayah-latin,body.light .ayah-latin{color:#047857}
+.ayah-arti{font-size:13px;line-height:1.65;color:var(--text);margin-top:6px;user-select:text;-webkit-user-select:text}
+.quran-audio-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;padding:9px 12px;
+  border-radius:14px;background:var(--sub);border:1px solid var(--line)}
+.surah-nav{display:flex;justify-content:space-between;gap:8px;margin-top:14px}
+.quran-offline-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding:9px 12px;
+  border-radius:14px;background:var(--sub);border:1px solid var(--line)}
+.quran-progress{width:100%;height:5px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:8px}
+html.light .quran-progress,body.light .quran-progress{background:rgba(15,23,42,.10)}
+.quran-progress i{display:block;height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#10b981,#34d399);transition:width .25s ease}
+.surah-off{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;margin-left:5px;border-radius:50%;
+  font-size:9px;font-weight:800;background:rgba(16,185,129,.18);color:var(--emerald2);vertical-align:middle}
+html.light .surah-off,body.light .surah-off{background:rgba(5,150,105,.14);color:var(--emerald)}
+
+/* STICKY TOOLBAR (Surah & Hadist Detail) */
+.sticky-toolbar{position:sticky;top:0;z-index:25;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:8px 10px;margin:0 0 8px;border-radius:14px;
+  background:var(--card);border:1px solid var(--line);
+  box-shadow:0 4px 14px rgba(0,0,0,.22)}
+html.light .sticky-toolbar,body.light .sticky-toolbar{background:#fff;border-color:var(--line);
+  box-shadow:0 4px 12px rgba(15,29,24,.08)}
+.sticky-toolbar .tb-title{flex:1;min-width:0;font-size:13px;font-weight:700;text-align:center;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+.tb-actions{display:flex;align-items:center;gap:4px;flex-shrink:0}
+.tb-ico{min-width:34px;height:34px;padding:0 9px;border-radius:99px;display:inline-flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;background:rgba(255,255,255,.08);border:1px solid var(--line);color:var(--text);cursor:pointer;font-family:inherit}
+html.light .tb-ico,body.light .tb-ico{background:rgba(15,23,42,.05)}
+.tb-ico.active{background:rgba(16,185,129,.22);border-color:rgba(52,211,153,.5);color:#6ee7b7}
+html.light .tb-ico.active,body.light .tb-ico.active{background:rgba(5,150,105,.15);border-color:rgba(5,150,105,.45);color:#047857}
+
+/* LAST READ & PINNED SURAH */
+.last-read-card{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;
+  padding:12px 14px;margin-bottom:10px;border-radius:16px;cursor:pointer;font-family:inherit;color:#ecfdf5;
+  background:linear-gradient(135deg,#0f4c3a,#0a2f25);border:1px solid rgba(52,211,153,.40);box-shadow:0 10px 22px -12px rgba(16,185,129,.45)}
+html.light .last-read-card,body.light .last-read-card{background:linear-gradient(135deg,#0f7a5c,#0a543f)}
+.last-read-card small{display:block;font-size:9.5px;font-weight:800;letter-spacing:.06em;color:#6ee7b7;text-transform:uppercase}
+.last-read-card b{display:block;font-size:14px;font-weight:700;margin-top:2px}
+.last-read-card span.lr-sub{display:block;font-size:11.5px;color:#b7ded2;margin-top:1px}
+.pin-chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;margin-bottom:6px}
+.pin-chip{display:inline-flex;align-items:center;gap:5px;flex-shrink:0;padding:7px 11px;border-radius:99px;
+  font-size:11.5px;font-weight:600;background:rgba(16,185,129,.12);border:1px solid rgba(52,211,153,.32);color:var(--emerald2);cursor:pointer;font-family:inherit}
+html.light .pin-chip,body.light .pin-chip{background:rgba(5,150,105,.09);color:#047857;border-color:rgba(5,150,105,.28)}
+.surah-row-wrap{display:flex;align-items:center;gap:6px;margin-bottom:7px}
+.surah-row-wrap .surah-row{flex:1;min-width:0;margin-bottom:0}
+.surah-pin-btn{width:40px;height:40px;flex:0 0 40px;border-radius:12px;display:grid;place-items:center;font-size:16px;
+  background:var(--sub);border:1px solid var(--line);color:var(--muted);cursor:pointer;transition:transform .14s ease,color .16s ease}
+.surah-pin-btn.pinned{color:#fbbf24;border-color:rgba(251,191,36,.45);background:rgba(251,191,36,.12)}
+.surah-pin-btn:active{transform:scale(.9)}
+.ayah-card.last-read-hl{background:rgba(16,185,129,.10);border-radius:14px;border-bottom-color:rgba(52,211,153,.35)}
+.ayah-mark-btn{font-size:10.5px;font-weight:600;padding:3px 9px;border-radius:99px;border:1px solid var(--line);
+  background:var(--sub);color:var(--muted);cursor:pointer;font-family:inherit}
+.ayah-mark-btn.marked{background:rgba(16,185,129,.20);border-color:rgba(52,211,153,.45);color:var(--emerald2)}
+html.light .ayah-mark-btn.marked,body.light .ayah-mark-btn.marked{color:#047857;background:rgba(5,150,105,.12)}
+
+/* SEGMENTED TABS (Hadist) */
+.seg-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;margin:10px 0 6px;border-radius:14px;
+  background:var(--sub);border:1px solid var(--line)}
+.seg-btn{min-height:36px;border-radius:10px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;transition:all .18s ease}
+.seg-btn.on{background:rgba(16,185,129,.20);color:var(--emerald2);font-weight:700;border:1px solid rgba(52,211,153,.35)}
+html.light .seg-btn.on,body.light .seg-btn.on{background:#fff;color:#047857;box-shadow:0 2px 8px -2px rgba(15,23,42,.15)}
+
+/* SETTINGS GROUPS */
+.set-card{margin-top:12px}
+.set-card:first-child{margin-top:0}
+.set-card h2{font-size:14.5px;display:flex;align-items:center;gap:8px;margin-bottom:2px}
+.set-select{width:auto!important;min-width:138px;max-width:58%;margin:0!important;padding:8px 10px!important;min-height:38px!important;font-size:12.5px!important;border-radius:12px!important}
+.font-pills{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:8px}
+.font-pill{min-height:36px;border-radius:11px;font-size:11.5px;font-weight:600;background:var(--sub);border:1px solid var(--line);color:var(--muted);cursor:pointer}
+.font-pill.on{background:rgba(16,185,129,.20);border-color:rgba(52,211,153,.45);color:var(--emerald2);font-weight:700}
+html.light .font-pill.on,body.light .font-pill.on{color:#047857;background:rgba(5,150,105,.12)}
+
+/* ===== FLAT MODERN TAB BAR (5 TABS, AL-QUR'AN CENTER) ===== */
+nav{
+  position:fixed;left:12px;right:12px;margin:auto;max-width:424px;
+  bottom:max(12px,env(safe-area-inset-bottom));z-index:50;padding:5px;border-radius:20px;
+  background:var(--nav-bg);border:1px solid var(--nav-border);box-shadow:var(--nav-shadow);
+  touch-action:pan-y;
+  transition:opacity .22s ease,transform .26s cubic-bezier(.22,1,.36,1);
+}
+.tabs{position:relative;display:grid;grid-template-columns:repeat(5,1fr);align-items:center}
+#pill{
+  position:absolute;top:0;bottom:0;left:0;width:20%;border-radius:15px;
+  background:var(--pill-bg);border:1px solid var(--pill-border);
+  transition:transform .28s cubic-bezier(.22,1,.36,1);
+  pointer-events:none;will-change:transform;
+}
+#pill.dragging{transition:none}
+.tab{
+  position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  min-height:52px;padding:6px 1px;font-size:9.5px;font-weight:600;letter-spacing:-.01em;color:var(--tab-inactive);background:none;border:0;white-space:nowrap;
+  transition:color .18s ease,transform .16s cubic-bezier(.22,1,.36,1);
+}
+.tab svg{width:19px;height:19px;transition:transform .22s cubic-bezier(.22,1,.36,1)}
+.tab.tab-center svg{width:22px;height:22px}
+.tab.tab-center{font-weight:700}
+.tab.on{color:var(--tab-active);font-weight:700}
+.tab.on svg{transform:translate3d(0,-1px,0) scale(1.06)}
+.tab:active{transform:scale(.93)}
+
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bg-layer"></div>
+<div class="app-shell">
+
+<header class="top">
+  <div class="hero">
+    <div class="water" id="water"></div>
+    <div class="hero-glow"></div>
+    <div class="hero-head">
+      <div class="hero-brand"><i></i> Jadwal Salat</div>
+      <button class="hero-loc-btn" id="change-loc" type="button" aria-label="Ganti lokasi">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#6ee7b7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        <span class="loc-name" id="place">Bogor</span>
+        <b>Ganti</b>
+      </button>
+    </div>
+    <div class="count" id="next-prayer-name">—</div>
+    <div class="sub-count"><span id="next-time"></span> • <span id="live-clock">--:--:--</span> <span id="zone"></span></div>
+    <div class="hero-date" id="current-date">—</div>
+  </div>
+</header>
+
+<main id="main-scroll">
+  <div id="tab-home" class="panel">
+    <div class="card glass">
+      <div class="menu-grid">
+        <button class="menu-item" type="button" data-scroll="prayer-list-section">
+          <div class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21h16M5 21v-7h14v7M7 14c0-3 2-5 5-7 3 2 5 4 5 7"/><path d="M12 4V2M10.5 4h3"/><rect x="9.5" y="16.5" width="5" height="4.5" rx="2"/><path d="M3 14h1.5M19.5 14H21M3 21v-6M21 21v-6"/></svg></div>
+          <span class="lbl">Jadwal<br>Salat</span>
+        </button>
+        <button class="menu-item" type="button" data-tab-jump="alquran">
+          <div class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v17H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H12v17h5.5A2.5 2.5 0 0 1 20 22z"/><path d="M12 3v17"/></svg></div>
+          <span class="lbl">Al-Qur'an</span>
+        </button>
+        <button class="menu-item" type="button" data-tab-jump="kiblat">
+          <div class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="1.5" fill="#34d399"/><path d="M12 4.5l2.5 7.5-2.5 7.5-2.5-7.5z"/></svg></div>
+          <span class="lbl">Kiblat</span>
+        </button>
+        <button class="menu-item" type="button" data-tab-jump="hadist">
+          <div class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2.5-1.2-5-1.5-8-1.5v12c3 0 5.5.3 8 1.5"/><path d="M12 6c2.5-1.2 5-1.5 8-1.5v12c-3 0-5.5.3-8 1.5"/><path d="M12 6v12"/></svg></div>
+          <span class="lbl">Hadist</span>
+        </button>
+        <button class="menu-item" type="button" data-open-list="doa-salat">
+          <div class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20c-2-1-3-3-3-6V7c0-1 1.5-1.5 2-.5l2 3.5"/><path d="M17 20c2-1 3-3 3-6V7c0-1 1.5-1.5-2-.5l-2 3.5"/><path d="M10 8.5l1 5.5M14 8.5l-1 5.5"/><path d="M10 15c-1.2 0-2 1-2 2s.8 2 2 2h4c1.2 0 2-1 2-2s-.8-2-2-2"/></svg></div>
+          <span class="lbl">Doa<br>Salat</span>
+        </button>
+        <button class="menu-item" type="button" data-open-list="doa-harian">
+          <div class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10a2 2 0 0 1 2 2v14l-3-1.5L13 20l-3-1.5L7 20V6a2 2 0 0 1 2-2z"/><path d="M9.5 8.5h5M9.5 12h5M9.5 15.5h3"/></svg></div>
+          <span class="lbl">Doa<br>Harian</span>
+        </button>
+        <button class="menu-item" type="button" data-tab-jump="setelan">
+          <div class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.64 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9c.2.65.8 1.1 1.55 1.1H21a2 2 0 1 1 0 4h-.09c-.7 0-1.32.45-1.51 1z"/></svg></div>
+          <span class="lbl">Setelan</span>
+        </button>
+        <button class="menu-item" type="button" data-tab-jump="setelan" data-focus="azan-section">
+          <div class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8z"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg></div>
+          <span class="lbl">Azan</span>
+        </button>
+      </div>
+
+      <div class="search-bar">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="search" id="global-search" placeholder="Cari doa, hadist, atau surah...">
+        <button class="search-btn hidden" type="button" id="global-search-clear" aria-label="Hapus pencarian">✕</button>
+        <button class="search-btn primary" type="button" id="global-search-go" aria-label="Cari">→</button>
+      </div>
+
+      <div class="promo">
+        <div class="badge">SALAT<br>TEPAT</div>
+        <div>Jadwal hisab lokal, tetap jalan tanpa internet.</div>
+      </div>
+    </div>
+
+    <section id="streak-card" class="card glass sec">
+      <div class="streak-head">
+        <div>
+          <h3>Streak Salat</h3>
+          <div class="muted" id="streak-best-label" style="margin-top:2px;font-size:11.5px">Terbaik: 0 hari</div>
+        </div>
+        <span class="streak-badge" id="streak-count-badge">0 hari</span>
+      </div>
+      <div class="streak-meta">
+        <span id="streak-today-text">Hari ini: <b>0 / 5</b></span>
+        <span id="streak-pct">0%</span>
+      </div>
+      <div class="streak-bar"><div class="streak-fill" id="streak-progress-fill"></div></div>
+      <div class="streak-checks" id="streak-checks"></div>
+      <div class="streak-days" id="streak-days"></div>
+    </section>
+
+    <section id="prayer-list-section" class="card glass sec">
+      <div class="row"><h3>Jadwal Hari Ini</h3><span class="muted" id="zone-2"></span></div>
+      <div id="prayer-list" style="margin-top:10px"></div>
+    </section>
+
+    <section id="news-section" class="card glass sec">
+      <div class="row" style="margin-bottom:10px">
+        <h3>Berita Islam Terkini</h3>
+        <button class="btn" type="button" id="refresh-news-btn" style="min-height:30px;padding:4px 10px;font-size:11px">Muat Ulang</button>
+      </div>
+      <div id="news-list"></div>
+      <p class="muted" id="news-status" style="margin-top:8px;font-size:11px"></p>
+    </section>
+
+    <section class="card glass sec">
+      <h3>Kumpulan Doa</h3>
+      <div style="margin-top:10px">
+        <button class="cat-row" type="button" data-open-list="doa-salat">
+          <div class="cat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20c-2-1-3-3-3-6V7c0-1 1.5-1.5 2-.5l2 3.5"/><path d="M17 20c2-1 3-3 3-6V7c0-1 1.5-1.5-2-.5l-2 3.5"/><path d="M10 8.5l1 5.5M14 8.5l-1 5.5"/><path d="M10 15c-1.2 0-2 1-2 2s.8 2 2 2h4c1.2 0 2-1 2-2s-.8-2-2-2"/></svg></div>
+          <div class="cat-info"><b>Doa-Doa Salat</b><small>Iftitah, ruku', sujud, tahiyat, qunut, dll.</small></div>
+          <span class="arrow" style="color:var(--emerald2);font-weight:800;font-size:18px">›</span>
+        </button>
+        <button class="cat-row" type="button" data-open-list="doa-harian">
+          <div class="cat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10a2 2 0 0 1 2 2v14l-3-1.5L13 20l-3-1.5L7 20V6a2 2 0 0 1 2-2z"/><path d="M9.5 8.5h5M9.5 12h5M9.5 15.5h3"/></svg></div>
+          <div class="cat-info"><b>Doa Harian</b><small>Tidur, makan, keluar rumah, masjid, dll.</small></div>
+          <span class="arrow" style="color:var(--emerald2);font-weight:800;font-size:18px">›</span>
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <div id="tab-berita-detail" class="panel hidden">
+    <div class="card glass">
+      <button class="btn" type="button" id="back-from-berita-btn">← Kembali</button>
+      <article class="sec">
+        <div class="news-meta" style="margin-bottom:8px">
+          <span class="news-tag" id="detail-news-tag"></span>
+          <span class="news-time" id="detail-news-date"></span>
+        </div>
+        <h2 id="detail-news-title" style="line-height:1.4"></h2>
+        <p class="news-src" id="detail-news-source" style="margin-top:6px"></p>
+        <p id="detail-news-summary" style="margin-top:12px;line-height:1.75;font-size:14px"></p>
+        <a id="detail-news-link" class="btn emerald news-link hidden" target="_blank" rel="noopener noreferrer">Baca di Sumber Asli ↗</a>
+      </article>
+    </div>
+  </div>
+
+  <div id="tab-doa-salat-list" class="panel hidden">
+    <div class="card glass">
+      <button class="btn" type="button" id="back-from-doa-salat-btn">← Kembali</button>
+      <div class="row sec"><h2>Doa-Doa Salat</h2><span class="muted" id="doa-salat-count-badge"></span></div>
+      <input type="search" id="doa-salat-search" placeholder="Cari doa salat...">
+      <div id="doa-salat-list" class="list"></div>
+    </div>
+  </div>
+
+  <div id="tab-doa-harian-list" class="panel hidden">
+    <div class="card glass">
+      <button class="btn" type="button" id="back-from-doa-harian-btn">← Kembali</button>
+      <div class="row sec"><h2>Doa Harian</h2><span class="muted" id="doa-harian-count-badge"></span></div>
+      <input type="search" id="doa-harian-search" placeholder="Cari doa harian...">
+      <div id="doa-harian-list" class="list"></div>
+    </div>
+  </div>
+
+  <div id="tab-doa-detail" class="panel hidden">
+    <div class="card glass">
+      <button class="btn" type="button" id="back-to-doa-list-btn">← Kembali</button>
+      <article class="sec">
+        <h2 id="detail-doa-title"></h2>
+        <p class="arabic" dir="rtl" lang="ar" id="detail-doa-arabic"></p>
+        <p class="muted" id="detail-doa-latin"></p>
+        <h3 style="margin-top:12px">Arti</h3>
+        <p id="detail-doa-arti"></p>
+        <h3 style="margin-top:12px">Penjelasan</h3>
+        <p id="detail-doa-penjelasan"></p>
+      </article>
+    </div>
+  </div>
+
+  <div id="tab-hadist" class="panel hidden">
+    <div class="card glass">
+      <div class="row"><h2>Hadist Lengkap</h2><span class="muted" id="hadist-count-badge"></span></div>
+      <div class="seg-tabs" role="tablist">
+        <button type="button" class="seg-btn on" id="hmode-pilihan">Pilihan</button>
+        <button type="button" class="seg-btn" id="hmode-online">Server Online</button>
+        <button type="button" class="seg-btn" id="hmode-saved">Tersimpan</button>
+      </div>
+
+      <div id="hadist-pane-pilihan">
+        <input type="search" id="hadist-search" placeholder="Cari hadist pilihan...">
+        <div id="hadist-list"></div>
+      </div>
+
+      <div id="hadist-pane-online" class="hidden">
+        <p class="muted" id="hadist-online-status" style="margin-bottom:6px">Terhubung ke server hadist lengkap (Arab &amp; Indonesia).</p>
+        <div class="row" style="gap:8px;align-items:center">
+          <select id="hadist-book-select" style="flex:1;margin:0"></select>
+        </div>
+        <div class="row" style="gap:8px;margin-top:8px">
+          <input type="number" id="hadist-num-input" min="1" placeholder="No. hadist (mis. 1)" style="flex:1;margin:0">
+          <button class="btn emerald" type="button" id="hadist-go-num-btn">Buka No.</button>
+        </div>
+        <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">
+          <input type="search" id="hadist-online-search" placeholder="Filter hadist yang sudah dimuat..." style="flex:1;min-width:160px;margin:0">
+          <button class="btn dark hidden" type="button" id="hadist-save-arbain-btn" style="min-height:40px;font-size:11.5px">Simpan 42 Arbain</button>
+        </div>
+        <div class="quran-progress hidden" id="hadist-progress-wrap"><i id="hadist-progress-fill"></i></div>
+        <div id="hadist-online-list" style="margin-top:10px"></div>
+        <button class="btn dark" type="button" id="hadist-load-more-btn" style="width:100%;margin-top:10px">Muat 10 Hadist Berikutnya</button>
+      </div>
+
+      <div id="hadist-pane-saved" class="hidden">
+        <p class="muted" id="hadist-saved-status" style="margin-bottom:6px">Hadist yang kamu simpan agar bisa dibaca offline.</p>
+        <input type="search" id="hadist-saved-search" placeholder="Cari hadist tersimpan...">
+        <div id="hadist-saved-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-hadist-detail" class="panel hidden">
+    <div class="sticky-toolbar">
+      <button class="btn" type="button" id="back-to-hadist-btn" style="min-height:34px;padding:5px 12px;font-size:12px">← Kembali</button>
+      <span class="tb-title" id="detail-hadist-bar-title">Detail Hadist</span>
+      <button class="tb-ico hidden" type="button" id="hadist-save-toggle-btn" title="Simpan offline">Simpan</button>
+    </div>
+    <div class="card glass" style="margin-top:0">
+      <article>
+        <h2 id="detail-hadist-title"></h2>
+        <span class="muted" id="detail-hadist-riwayat"></span>
+        <p class="arabic" dir="rtl" lang="ar" id="detail-hadist-arabic"></p>
+        <h3 style="margin-top:12px">Arti</h3>
+        <p id="detail-hadist-arti"></p>
+        <h3 id="detail-hadist-penjelasan-head" style="margin-top:12px">Penjelasan</h3>
+        <p id="detail-hadist-penjelasan"></p>
+      </article>
+    </div>
+  </div>
+
+  <div id="tab-alquran" class="panel hidden">
+    <div class="card glass">
+      <div class="row">
+        <h2>Al-Qur'an</h2>
+        <span class="muted" id="surah-count-badge">114 surah</span>
+      </div>
+      <p class="muted" id="quran-status" style="margin-top:4px"></p>
+
+      <div id="quran-last-read-wrap" class="hidden" style="margin-top:10px">
+        <button type="button" class="last-read-card" id="quran-last-read-btn">
+          <div>
+            <small>Terakhir Dibaca</small>
+            <b id="lr-title">—</b>
+            <span class="lr-sub" id="lr-sub">—</span>
+          </div>
+          <span style="font-size:20px;font-weight:800;color:#6ee7b7">›</span>
+        </button>
+      </div>
+
+      <div id="quran-pinned-section" class="hidden" style="margin-top:6px">
+        <h3 style="margin-bottom:4px">Disematkan</h3>
+        <div class="pin-chips" id="quran-pinned-list"></div>
+      </div>
+
+      <div class="quran-offline-bar">
+        <span class="muted" id="quran-offline-info" style="font-size:11.5px">4 / 114 surah tersimpan offline</span>
+        <button class="btn emerald" type="button" id="download-quran-btn" style="min-height:34px;padding:6px 12px;font-size:11.5px">Simpan 114 Surah</button>
+      </div>
+      <div class="quran-progress hidden" id="quran-progress-wrap"><i id="quran-progress-fill"></i></div>
+      <input type="search" id="surah-search" placeholder="Cari nama, arti, atau nomor surah (1–114)...">
+      <div id="surah-list"></div>
+    </div>
+  </div>
+
+  <div id="tab-surah-detail" class="panel hidden">
+    <div class="sticky-toolbar">
+      <button class="btn" type="button" id="back-to-quran-btn" style="min-height:34px;padding:5px 12px;font-size:12px">← Kembali</button>
+      <span class="tb-title" id="detail-surah-bar-title">Surah</span>
+      <div class="tb-actions">
+        <button class="tb-ico" type="button" id="quran-font-dec" aria-label="Perkecil huruf Arab">A-</button>
+        <button class="tb-ico" type="button" id="quran-font-inc" aria-label="Perbesar huruf Arab">A+</button>
+        <button class="tb-ico" type="button" id="detail-surah-pin-btn" aria-label="Sematkan surah">☆</button>
+      </div>
+    </div>
+    <div class="card glass" style="margin-top:0;padding:14px 12px">
+      <div class="center">
+        <h2 id="detail-surah-title"></h2>
+        <p class="surah-arab" id="detail-surah-arabic" style="font-size:28px;margin-top:4px"></p>
+        <p class="muted" id="detail-surah-arti"></p>
+        <p class="muted" id="detail-surah-meta" style="margin-top:2px"></p>
+      </div>
+      <div class="quran-audio-bar hidden" id="quran-audio-bar">
+        <span class="muted" id="quran-audio-label" style="font-size:12px">Murottal</span>
+        <button class="btn emerald" type="button" id="quran-audio-btn" style="min-height:36px;padding:6px 14px">▶ Putar</button>
+      </div>
+      <div id="detail-surah-bismillah" class="bismillah hidden" dir="rtl" lang="ar">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</div>
+      <div id="detail-surah-ayat" style="margin-top:8px"></div>
+      <div class="surah-nav">
+        <button class="btn" type="button" id="prev-surah-btn">‹ Sebelumnya</button>
+        <button class="btn" type="button" id="next-surah-btn">Berikutnya ›</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-kiblat" class="panel hidden center">
+    <div class="card glass">
+      <div id="compass-ring">
+        <div id="compass-dial">
+          <b class="n">U</b><b class="s">S</b><b class="e">T</b><b class="w">B</b>
+          <div class="needle" id="needle"><i></i></div>
+        </div>
+        <div id="device-pointer"></div>
+      </div>
+      <h2 id="qibla-title"></h2>
+      <p class="muted" id="qibla-status" style="margin-top:6px">Aktifkan kompas, posisikan HP datar dan jauh dari logam.</p>
+      <p class="sec"><button class="btn emerald" type="button" id="enable-compass-btn">Aktifkan Kompas</button></p>
+    </div>
+  </div>
+
+  <div id="tab-setelan" class="panel hidden">
+    <div class="card glass set-card">
+      <h2>Lokasi &amp; Jadwal Salat</h2>
+      <div class="row set">
+        <div>Lokasi Saat Ini<div class="muted" id="location-info"></div></div>
+        <button class="btn emerald" type="button" id="locate-btn">Ganti</button>
+      </div>
+      <div class="row set">
+        <div>Metode Hitung<div class="muted">Standar sudut fajar &amp; isya</div></div>
+        <select id="calc-method-select" class="set-select">
+          <option value="kemenag">Kemenag RI</option>
+          <option value="mwl">MWL</option>
+          <option value="makkah">Umm al-Qura</option>
+          <option value="isna">ISNA</option>
+          <option value="egypt">Mesir</option>
+        </select>
+      </div>
+      <div class="row set">
+        <div>Mazhab Asar<div class="muted">Perhitungan panjang bayangan</div></div>
+        <select id="asr-mazhab-select" class="set-select">
+          <option value="shafi">Syafi'i / Standar</option>
+          <option value="hanafi">Hanafi</option>
+        </select>
+      </div>
+      <div class="row set">
+        <div>Ikhtiyat (Koreksi)<div class="muted">Tambahan menit kehati-hatian</div></div>
+        <select id="ikhtiyat-select" class="set-select">
+          <option value="0">0 menit</option>
+          <option value="1">+1 menit</option>
+          <option value="2">+2 menit</option>
+          <option value="3">+3 menit</option>
+          <option value="4">+4 menit</option>
+          <option value="5">+5 menit</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card glass set-card" id="azan-section">
+      <h2>Notifikasi &amp; Seruan Azan</h2>
+      <div class="row set">
+        <div>Suara &amp; Notif Azan<div class="muted">Seruan salat saat waktu tiba</div></div>
+        <label class="switch"><input type="checkbox" id="sound-toggle"><span></span></label>
+      </div>
+      <div class="row set">
+        <div>Pengingat 10 Menit<div class="muted">Peringatan sebelum masuk waktu salat</div></div>
+        <label class="switch"><input type="checkbox" id="pre-azan-toggle"><span></span></label>
+      </div>
+      <div class="set">
+        <div class="row" style="gap:8px;flex-wrap:wrap">
+          <button class="btn emerald" type="button" id="test-notif-btn">Tes Seruan Notif</button>
+          <button class="btn dark" type="button" id="test-azan-btn">Tes Suara Azan</button>
+          <button class="btn red hidden" type="button" id="test-stop-btn">■ Stop</button>
+        </div>
+        <p class="muted" id="test-azan-info" style="margin-top:6px"></p>
+      </div>
+      <div class="set">
+        <h3>Pilihan Rekaman Azan</h3>
+        <div id="azan-list" style="margin-top:8px"></div>
+        <button class="btn red hidden" type="button" id="stop-sound-btn" style="margin-top:4px">■ Stop</button>
+      </div>
+      <div class="row set">
+        <div>Audio File HP<div class="muted" id="custom-audio-name">Belum ada file</div></div>
+        <div style="display:flex;gap:6px;align-items:center">
+          <label class="btn dark" for="custom-audio-input">Pilih</label>
+          <button class="btn red hidden" type="button" id="reset-audio-btn">Hapus</button>
+          <input type="file" id="custom-audio-input" accept="audio/*" class="hidden">
+        </div>
+      </div>
+    </div>
+
+    <div class="card glass set-card">
+      <h2>Tampilan &amp; Bacaan</h2>
+      <div class="row set">
+        <div>Mode Gelap<div class="muted">Nyaman untuk membaca malam hari</div></div>
+        <label class="switch"><input type="checkbox" id="theme-toggle"><span></span></label>
+      </div>
+      <div class="set">
+        <div>Ukuran Tulisan Arab</div>
+        <div class="font-pills" id="arab-font-pills">
+          <button type="button" class="font-pill" data-scale="0.85">Kecil</button>
+          <button type="button" class="font-pill on" data-scale="1">Normal</button>
+          <button type="button" class="font-pill" data-scale="1.2">Besar</button>
+          <button type="button" class="font-pill" data-scale="1.4">Ekstra</button>
+        </div>
+      </div>
+      <div class="row set">
+        <div>Tampilkan Latin<div class="muted">Transliterasi di bacaan Al-Qur'an</div></div>
+        <label class="switch"><input type="checkbox" id="latin-toggle" checked><span></span></label>
+      </div>
+      <div class="row set">
+        <div>Tampilkan Terjemahan<div class="muted">Arti Bahasa Indonesia Al-Qur'an</div></div>
+        <label class="switch"><input type="checkbox" id="arti-toggle" checked><span></span></label>
+      </div>
+    </div>
+
+    <div class="card glass set-card">
+      <h2>Penyimpanan Offline &amp; Info</h2>
+      <div class="row set">
+        <div>Data Tersimpan<div class="muted" id="offline-storage-info">Memeriksa cache...</div></div>
+        <div style="display:flex;gap:6px;align-items:center">
+          <button class="btn red" type="button" id="clear-cache-btn">Hapus</button>
+          <button class="btn dark hidden" type="button" id="clear-cache-cancel">Batal</button>
+        </div>
+      </div>
+      <div class="row set">
+        <div>Info Pengembang<div class="muted">UsupYete DEV • Lapor masalah &amp; bug</div></div>
+        <button class="btn emerald" type="button" id="open-dev-info-btn">Buka ›</button>
+      </div>
+      <p class="muted sec" id="formula-info">Jadwal dihitung di HP (Kemenag RI: Subuh 20°, Isya 18°, ikhtiyat +2 menit). Cocokkan kembali dengan jadwal resmi setempat bila perlu.</p>
+    </div>
+  </div>
+
+  <div id="tab-dev-info" class="panel hidden">
+    <div class="dev-top">
+      <button class="dev-back" type="button" id="back-from-dev-btn" aria-label="Kembali">‹</button>
+      <h2>Info pengembang</h2>
+    </div>
+    <div class="dev-hero-card">
+      <div class="dev-hero-top">
+        <div class="dev-app-icon" aria-hidden="true">يس</div>
+        <span class="dev-app-label">Jadwal Salat</span>
+      </div>
+      <svg class="dev-wave-bg" viewBox="0 0 220 120" fill="none" aria-hidden="true">
+        <g stroke="#e2e8f0" stroke-width="5" stroke-linecap="round">
+          <line x1="12" y1="54" x2="12" y2="70"/>
+          <line x1="26" y1="42" x2="26" y2="82"/>
+          <line x1="40" y1="28" x2="40" y2="96"/>
+          <line x1="54" y1="46" x2="54" y2="78"/>
+          <line x1="68" y1="18" x2="68" y2="106"/>
+          <line x1="82" y1="34" x2="82" y2="90"/>
+          <line x1="96" y1="10" x2="96" y2="112"/>
+          <line x1="110" y1="26" x2="110" y2="98"/>
+          <line x1="124" y1="38" x2="124" y2="86"/>
+          <line x1="138" y1="16" x2="138" y2="104"/>
+          <line x1="152" y1="32" x2="152" y2="92"/>
+          <line x1="166" y1="22" x2="166" y2="100"/>
+          <line x1="180" y1="44" x2="180" y2="80"/>
+          <line x1="194" y1="34" x2="194" y2="88"/>
+          <line x1="208" y1="48" x2="208" y2="74"/>
+        </g>
+      </svg>
+      <div class="dev-credit">
+        <small>Dikembangkan oleh</small>
+        <b>UsupYete DEV</b>
+      </div>
+    </div>
+
+    <div style="padding:0 6px">
+      <div class="dev-row">
+        <span>Versi aplikasi</span>
+        <span class="dev-val">1.0.0</span>
+      </div>
+      <p class="dev-desc">Aplikasi jadwal salat offline, Al-Qur'an 114 surah, hadist lengkap, kompas kiblat, dan pengingat azan.</p>
+      <div class="dev-sec-head">Hubungi dan ikuti</div>
+      <a class="dev-link-row" href="https://wa.me/62895382130862?text=Halo%20UsupYete%20DEV%2C%20saya%20ingin%20melaporkan%20bug%20atau%20masalah%20pada%20aplikasi%20Jadwal%20Salat%20(v1.0.0)%3A%20" target="_blank" rel="noopener noreferrer">
+        <span>WhatsApp</span>
+        <span class="dev-handle">+62 895-3821-30862</span>
+      </a>
+      <a class="dev-link-row" href="https://instagram.com/u5up_4rr" target="_blank" rel="noopener noreferrer">
+        <span>Instagram</span>
+        <span class="dev-handle">@u5up_4rr</span>
+      </a>
+      <a class="dev-link-row" href="https://www.tiktok.com/@yetefactory" target="_blank" rel="noopener noreferrer">
+        <span>TikTok</span>
+        <span class="dev-handle">@yetefactory</span>
+      </a>
+      <a class="btn emerald news-link" id="dev-report-bug-btn" href="https://wa.me/62895382130862?text=Halo%20UsupYete%20DEV%2C%20saya%20ingin%20melaporkan%20bug%20atau%20masalah%20pada%20aplikasi%20Jadwal%20Salat%20(v1.0.0)%3A%20" target="_blank" rel="noopener noreferrer" style="margin-top:18px">
+        Laporkan Masalah / Bug lewat WhatsApp
+      </a>
+    </div>
+  </div>
+
+  <div id="tab-lokasi" class="panel hidden">
+    <div class="card glass">
+      <button class="btn" type="button" id="back-from-lokasi-btn">← Kembali</button>
+      <h2 class="sec">Ganti Lokasi</h2>
+      <p class="muted" style="margin-top:4px">Pilih lokasi untuk perhitungan jadwal salat.</p>
+
+      <div class="set">
+        <button class="btn emerald" type="button" id="use-gps-btn" style="width:100%">Pakai Lokasi HP (GPS)</button>
+        <p class="muted" id="gps-status" style="margin-top:6px"></p>
+      </div>
+
+      <div class="set">
+        <h3>Kota Populer</h3>
+        <div id="city-list" style="margin-top:8px"></div>
+      </div>
+
+      <div class="set">
+        <h3>Cari Kota / Manual</h3>
+        <input type="search" id="city-search" placeholder="Ketik nama kota...">
+        <div id="city-result" class="list" style="margin-top:6px"></div>
+        <div class="row" style="margin-top:10px;gap:8px">
+          <input type="text" inputmode="decimal" id="manual-lat" placeholder="Latitude (mis. -6.5971)">
+          <input type="text" inputmode="decimal" id="manual-lng" placeholder="Longitude (mis. 106.8060)">
+        </div>
+        <input type="text" id="manual-name" placeholder="Nama lokasi (mis. Bogor)">
+        <button class="btn dark" type="button" id="save-manual-btn" style="width:100%;margin-top:4px">Simpan Lokasi Manual</button>
+      </div>
+    </div>
+  </div>
+</main>
+</div>
+
+<div id="status-banner" class="hidden" role="status" aria-live="polite"></div>
+
+<nav id="nav" aria-label="Navigasi utama">
+  <div class="tabs" id="tabs" role="tablist">
+    <div id="pill"></div>
+    <button class="tab on" type="button" data-tab="home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9.5 21v-6h5v6"/></svg>
+      <span>Home</span>
+    </button>
+    <button class="tab" type="button" data-tab="hadist">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2.5-1.2-5-1.5-8-1.5v12c3 0 5.5.3 8 1.5"/><path d="M12 6c2.5-1.2 5-1.5 8-1.5v12c-3 0-5.5.3-8 1.5"/><path d="M12 6v12"/></svg>
+      <span>Hadist</span>
+    </button>
+    <button class="tab tab-center" type="button" data-tab="alquran">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v17H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H12v17h5.5A2.5 2.5 0 0 1 20 22z"/><circle cx="12" cy="8.5" r="1" fill="currentColor"/></svg>
+      <span>Al-Qur'an</span>
+    </button>
+    <button class="tab" type="button" data-tab="kiblat">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 5l2.4 7-2.4 7-2.4-7z"/></svg>
+      <span>Kiblat</span>
+    </button>
+    <button class="tab" type="button" data-tab="setelan">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.64 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9c.2.65.8 1.1 1.55 1.1H21a2 2 0 1 1 0 4h-.09c-.7 0-1.32.45-1.51 1z"/></svg>
+      <span>Setelan</span>
+    </button>
+  </div>
+</nav>
+
+<script>
+const PRAYERS = [['Fajr','Subuh'],['Dhuhr','Zuhur'],['Asr','Asar'],['Maghrib','Magrib'],['Isha','Isya']];
+const AZAN = {
+  'madinah-fajr':'audio/Madina-Adzan-Fajr.mp3',
+  alaqsa:'audio/alaqsa1_64_22.mp3',
+  'mesir-3':'audio/adzan-mesir-3.mp3',
+  'mesir-1':'audio/adzan-mesir-1.mp3'
+};
+const AZAN_LABELS = {
+  tone:{name:'Nada Bawaan',desc:'Tiga nada pengingat singkat'},
+  'madinah-fajr':{name:'Azan Madinah — Subuh',desc:'Rekaman offline'},
+  alaqsa:{name:'Azan Al-Aqsa',desc:'Rekaman offline'},
+  'mesir-3':{name:'Azan Mesir 3',desc:'Rekaman offline'},
+  'mesir-1':{name:'Azan Mesir 1',desc:'Rekaman offline'}
+};
+const CITIES = [
+  ['Bogor',-6.5971,106.8060],['Jakarta',-6.2088,106.8456],['Bandung',-6.9175,107.6191],
+  ['Surabaya',-7.2575,112.7521],['Medan',3.5952,98.6722],['Semarang',-6.9932,110.4203],
+  ['Yogyakarta',-7.7956,110.3695],['Makassar',-5.1477,119.4327],['Denpasar',-8.6705,115.2126],
+  ['Palembang',-2.9761,104.7754],['Balikpapan',-1.2379,116.8529],['Jayapura',-2.5916,140.6690]
+];
+const LATE_LIMIT = 15*60*1000;
+const NOTIF_DAYS = 7;
+const NOTIF_ID_BASE = 1000;
+const NOTIF_ID_PRE_BASE = 1200;
+const NOTIF_ID_LIMIT = 1500;
+const CALC_METHODS = {
+  kemenag:{name:'Kemenag RI',fajr:20,isha:18,ishaMin:0},
+  mwl:{name:'Muslim World League',fajr:18,isha:17,ishaMin:0},
+  makkah:{name:'Umm al-Qura',fajr:18.5,isha:0,ishaMin:90},
+  isna:{name:'ISNA',fajr:15,isha:15,ishaMin:0},
+  egypt:{name:'Mesir (EGAS)',fajr:19.5,isha:17.5,ishaMin:0}
+};
+const PRAYER_CALLS = {
+  Fajr:{
+    title:'⏰ Waktunya Salat Subuh!',
+    body:(t,p)=>`Allahu Akbar! Telah masuk waktu Subuh (${t}) di ${p}. Salat itu lebih baik daripada tidur — mari bangun, berwudu, dan raih berkah pagi!`,
+    pre:(t,p)=>`10 menit lagi menuju Subuh (${t}) di ${p}. Yuk bersiap bangun dan berwudu.`
+  },
+  Dhuhr:{
+    title:'🕌 Waktunya Salat Zuhur!',
+    body:(t,p)=>`Hayya 'alas-shalah! Waktu Zuhur (${t}) telah tiba di ${p}. Rehat sejenak dari aktivitas, mari kita menghadap Allah.`,
+    pre:(t,p)=>`10 menit lagi menuju Zuhur (${t}) di ${p}. Rapikan pekerjaan sejenak dan bersiap wudu.`
+  },
+  Asr:{
+    title:'🌇 Waktunya Salat Asar!',
+    body:(t,p)=>`Telah masuk waktu Asar (${t}) di ${p}. Jangan tunda kebaikan — yuk segera wudu dan tunaikan salat Asar.`,
+    pre:(t,p)=>`10 menit lagi menuju Asar (${t}) di ${p}. Yuk bersiap menunaikan salat Asar.`
+  },
+  Maghrib:{
+    title:'🌆 Waktunya Salat Magrib!',
+    body:(t,p)=>`Alhamdulillah, waktu Magrib (${t}) telah tiba di ${p}. Mari bersegera salat Magrib dan panjatkan syukur atas hari ini.`,
+    pre:(t,p)=>`10 menit lagi menuju Magrib (${t}) di ${p}. Akhiri aktivitas luar dan bersiap wudu.`
+  },
+  Isha:{
+    title:'🌙 Waktunya Salat Isya!',
+    body:(t,p)=>`Telah masuk waktu Isya (${t}) di ${p}. Tenangkan hati sebelum istirahat dengan menunaikan salat Isya.`,
+    pre:(t,p)=>`10 menit lagi menuju Isya (${t}) di ${p}. Yuk bersiap menunaikan salat Isya.`
+  }
+};
+const HADIST_BOOKS = [
+  {slug:'arbain',name:'Arbain Nawawi',total:42,type:'arbain'},
+  {slug:'bm',name:'Bulughul Maram',total:1597,type:'bm'},
+  {slug:'bukhari',name:'Shahih Bukhari',total:6638,type:'perawi'},
+  {slug:'muslim',name:'Shahih Muslim',total:4930,type:'perawi'},
+  {slug:'tirmidzi',name:'Sunan Tirmidzi',total:3625,type:'perawi'},
+  {slug:'abu-dawud',name:'Sunan Abu Dawud',total:4419,type:'perawi'},
+  {slug:'nasai',name:'Sunan Nasa\'i',total:5364,type:'perawi'},
+  {slug:'ibnu-majah',name:'Sunan Ibnu Majah',total:4285,type:'perawi'},
+  {slug:'ahmad',name:'Musnad Ahmad',total:4305,type:'perawi'},
+  {slug:'malik',name:'Muwatha Malik',total:1587,type:'perawi'},
+  {slug:'darimi',name:'Sunan Darimi',total:2949,type:'perawi'}
+];
+const $ = id => document.getElementById(id);
+const pad = n => String(Math.floor(n)).padStart(2,'0');
+const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
+const store = {
+  get(k){try{return localStorage.getItem(k)}catch(e){return null}},
+  set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+};
+let place = {lat:-6.5971,lng:106.8060,name:'Bogor'}, QIBLA = 295;
+try{
+  const saved = JSON.parse(store.get('prayer_place'));
+  if(saved && typeof saved.lat==='number' && typeof saved.lng==='number' && Number.isFinite(saved.lat) && Number.isFinite(saved.lng)){
+    place = {lat:saved.lat,lng:saved.lng,name:saved.name||'Lokasi saya'};
+  }
+}catch(e){}
+
+const DOA_SALAT = [
+ ['Doa Iftitah','اللّٰهُ أَكْبَرُ كَبِيْرًا وَالْحَمْدُ لِلّٰهِ كَثِيْرًا وَسُبْحَانَ اللّٰهِ بُكْرَةً وَأَصِيْلًا','Allaahu akbar kabiiraa, walhamdulillaahi katsiiraa, wa subhaanallaahi bukrataw wa ashiilaa.','Allah Maha Besar dengan segala kebesaran, segala puji bagi Allah dengan pujian yang banyak, Maha Suci Allah baik di waktu pagi maupun petang.','Dibaca setelah takbiratul ihram sebelum Al-Fatihah.'],
+ ['Doa Ruku’','سُبْحَانَ رَبِّيَ الْعَظِيْمِ وَبِحَمْدِهِ','Subhaana rabbiyal ‘azhiimi wa bihamdih.','Maha Suci Tuhanku Yang Maha Agung dan segala puji bagi-Nya.','Dibaca minimal 3 kali saat membungkuk di ruku’.'],
+ ['Doa I’tidal','سَمِعَ اللّٰهُ لِمَنْ حَمِدَهُ رَبَّنَا لَكَ الْحَمْدُ','Sami’allaahu liman hamidah. Rabbanaa lakal hamd.','Allah mendengar orang yang memuji-Nya. Wahai Tuhan kami, bagi-Mu segala puji.','Dibaca saat bangkit dari ruku’ menuju berdiri tegak.'],
+ ['Doa Sujud','سُبْحَانَ رَبِّيَ الْأَعْلَى وَبِحَمْدِهِ','Subhaana rabbiyal a’laa wa bihamdih.','Maha Suci Tuhanku Yang Maha Tinggi dan segala puji bagi-Nya.','Dibaca minimal 3 kali saat bersujud.'],
+ ['Doa Duduk di Antara Dua Sujud','رَبِّ اغْفِرْ لِيْ وَارْحَمْنِيْ وَاجْبُرْنِيْ وَارْفَعْنِيْ وَارْزُقْنِيْ وَاهْدِنِيْ وَعَافِنِيْ وَاعْفُ عَنِّيْ','Rabbighfir lii warhamnii wajburnii warfa’nii warzuqnii wahdinii wa ‘aafinii wa’fu ‘annii.','Wahai Tuhanku, ampunilah aku, sayangilah aku, cukupkanlah aku, angkatlah derajatku, berilah aku rezeki, tunjukkanlah aku, sehatkanlah aku, dan maafkanlah aku.','Dibaca saat duduk di antara dua sujud.'],
+ ['Doa Tahiyat Akhir','اَلتَّحِيَّاتُ الْمُبَارَكَاتُ الصَّلَوَاتُ الطَّيِّبَاتُ لِلّٰهِ السَّلَامُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللّٰهِ وَبَرَكَاتُهُ','At-tahiyyaatul mubaarakaatush shalawaatuth thayyibaatu lillaah. Assalaamu ‘alaika ayyuhan nabiyyu wa rahmatullaahi wa barakaatuh.','Segala penghormatan, keberkahan, salawat dan kebaikan hanya bagi Allah. Semoga salam selalu tercurah kepadamu wahai Nabi, beserta rahmat dan berkah Allah.','Dibaca pada duduk akhir salat sebelum salam.'],
+ ['Doa Setelah Salat','اَللّٰهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ','Allaahumma antas salaam wa minkas salaam tabaarakta yaa dzal jalaali wal ikraam.','Ya Allah, Engkaulah Maha Sejahtera dan dari-Mu kesejahteraan, Maha Berkah Engkau wahai Pemilik Keagungan dan Kemuliaan.','Dibaca setelah salam, sebelum dzikir dan doa lainnya.'],
+ ['Doa Qunut','اَللّٰهُمَّ اهْدِنِيْ فِيْمَنْ هَدَيْتَ وَعَافِنِيْ فِيْمَنْ عَافَيْتَ','Allaahummahdinii fiiman hadaita wa ‘aafinii fiiman ‘aafaita.','Ya Allah, berilah aku petunjuk sebagaimana orang yang telah Engkau beri petunjuk, dan sehatkanlah aku sebagaimana orang yang telah Engkau sehatkan.','Dibaca saat qunut pada salat Subuh atau salat witir.'],
+ ['Doa Setelah Wudu','أَشْهَدُ أَنْ لَا إِلٰهَ إِلَّا اللّٰهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُوْلُهُ','Asyhadu allaa ilaaha illallaahu wa asyhadu anna Muhammadan ‘abduhu wa rasuuluh.','Aku bersaksi bahwa tiada Tuhan selain Allah, dan aku bersaksi bahwa Muhammad adalah hamba dan utusan-Nya.','Dibaca setelah selesai berwudu sebagai penyempurna.'],
+ ['Doa Masuk Waktu Salat','اَللّٰهُمَّ إِنِّيْ أَسْأَلُكَ بِحَقِّ هٰذَا الْوَقْتِ أَنْ تَغْفِرَ لِيْ','Allaahumma innii as-aluka bihaqqi haadzal waqti an taghfira lii.','Ya Allah, aku memohon kepada-Mu dengan hak waktu ini agar Engkau mengampuniku.','Dibaca saat memasuki waktu salat sebagai permohonan ampunan.']
+].map(([title,arabic,latin,arti,penjelasan])=>({title,arabic,latin,arti,penjelasan}));
+
+const DOA_HARIAN = [
+ ['Doa Sebelum Tidur','بِسْمِكَ اللّٰهُمَّ أَحْيَا وَبِسْمِكَ أَمُوْتُ','Bismikallaahumma ahyaa wa bismika amuut.','Dengan nama-Mu ya Allah aku hidup dan dengan nama-Mu aku mati.','Dibaca sebelum tidur sebagai bentuk tawakal dan menyerahkan diri kepada Allah.'],
+ ['Doa Bangun Tidur','الْحَمْدُ لِلّٰهِ الَّذِيْ أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُوْرُ','Alhamdulillaahil-ladzii ahyaanaa ba’da maa amaatanaa wa ilaihin-nusyuur.','Segala puji bagi Allah yang telah menghidupkan kami setelah mematikan kami dan kepada-Nya kami kembali.','Ungkapan syukur saat bangun tidur karena masih diberi kesempatan hidup.'],
+ ['Doa Sebelum Makan','اَللّٰهُمَّ بَارِكْ لَنَا فِيْمَا رَزَقْتَنَا وَقِنَا عَذَابَ النَّارِ','Allaahumma baarik lanaa fiimaa razaqtanaa wa qinaa ‘adzaaban-naar.','Ya Allah, berkahilah kami dalam rezeki yang telah Engkau berikan kepada kami dan peliharalah kami dari siksa api neraka.','Memohon keberkahan dari makanan yang akan dikonsumsi.'],
+ ['Doa Sesudah Makan','الْحَمْدُ لِلّٰهِ الَّذِيْ أَطْعَمَنَا وَسَقَانَا وَجَعَلَنَا مِنَ الْمُسْلِمِيْنَ','Alhamdulillaahil-ladzii ath’amanaa wa saqaanaa wa ja’alanaa minal-muslimiin.','Segala puji bagi Allah yang telah memberi kami makan dan minum serta menjadikan kami termasuk golongan muslimin.','Bentuk rasa syukur setelah selesai makan dan minum.'],
+ ['Doa Masuk Kamar Mandi','اَللّٰهُمَّ إِنِّيْ أَعُوْذُ بِكَ مِنَ الْخُبُثِ وَالْخَبَائِثِ','Allaahumma innii a’uudzu bika minal khubutsi wal khabaaits.','Ya Allah, sesungguhnya aku berlindung kepada-Mu dari godaan setan laki-laki dan perempuan.','Memohon perlindungan sebelum memasuki tempat yang kurang bersih.'],
+ ['Doa Keluar Kamar Mandi','غُفْرَانَكَ الْحَمْدُ لِلّٰهِ الَّذِيْ أَذْهَبَ عَنِّي الْأَذَى وَعَافَانِيْ','Ghufraanaka. Alhamdulillaahil-ladzii adzhaba ‘annil adzaa wa ‘aafaanii.','Aku memohon ampunan-Mu. Segala puji bagi Allah yang telah menghilangkan penyakit dariku dan menyehatkanku.','Memohon ampunan dan bersyukur atas nikmat kesehatan tubuh.'],
+ ['Doa Keluar Rumah','بِسْمِ اللّٰهِ تَوَكَّلْتُ عَلَى اللّٰهِ وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللّٰهِ','Bismillaahi tawakkaltu ‘alallaahi wa laa haula wa laa quwwata illaa billaah.','Dengan nama Allah, aku bertawakal kepada Allah, tiada daya dan upaya melainkan dengan pertolongan Allah.','Memohon perlindungan Allah selama beraktivitas di luar rumah.'],
+ ['Doa Masuk Masjid','اَللّٰهُمَّ افْتَحْ لِيْ أَبْوَابَ رَحْمَتِكَ','Allaahummaf-tah lii abwaaba rahmatik.','Ya Allah, bukakanlah untukku pintu-pintu rahmat-Mu.','Dibaca dengan mendahulukan kaki kanan saat memasuki masjid.'],
+ ['Doa Keluar Masjid','اَللّٰهُمَّ إِنِّيْ أَسْأَلُكَ مِنْ فَضْلِكَ','Allaahumma innii as-aluka min fadlik.','Ya Allah, sesungguhnya aku memohon sebagian dari karunia-Mu.','Dibaca dengan mendahulukan kaki kiri saat keluar dari masjid.'],
+ ['Doa Kebaikan Dunia Akhirat','رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ','Rabbanaa aatinaa fid-dunyaa hasanatan wa fil-aakhirati hasanatan wa qinaa ‘adzaaban-naar.','Ya Tuhan kami, berilah kami kebaikan di dunia dan kebaikan di akhirat serta peliharalah kami dari siksa neraka.','Doa sapu jagat yang mencakup kebaikan hidup di dunia dan akhirat.']
+].map(([title,arabic,latin,arti,penjelasan])=>({title,arabic,latin,arti,penjelasan}));
+
+const HADIST = [
+ ['Niat dalam Setiap Amal','HR. Bukhari & Muslim','إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ','Sesungguhnya setiap amal perbuatan tergantung pada niatnya.','Keikhlasan niat adalah penentu utama diterima atau tidaknya suatu amalan.'],
+ ['Senyum adalah Sedekah','HR. Tirmidzi','تَبَسُّمُكَ فِي وَجْهِ أَخِيكَ لَكَ صَدَقَةٌ','Senyummu di hadapan saudaramu adalah sedekah bagimu.','Kebaikan bisa dimulai dari hal kecil yang menyenangkan hati orang lain.'],
+ ['Sebaik-baik Manusia','HR. Thabrani','خَيْرُ النَّاسِ أَنْفَعُهُمْ لِلنَّاسِ','Sebaik-baik manusia adalah yang paling bermanfaat bagi manusia lainnya.','Kemuliaan seseorang diukur dari manfaat yang ia berikan untuk sesama.'],
+ ['Kebersihan Sebagian dari Iman','HR. Muslim','الطُّهُورُ شَطْرُ الْإِيمَانِ','Kesucian (kebersihan) adalah sebagian dari iman.','Menjaga kebersihan diri dan lingkungan merupakan cerminan keimanan.'],
+ ['Jangan Mudah Marah','HR. Thabrani','لَا تَغْضَبْ وَلَكَ الْجَنَّةُ','Janganlah engkau marah, maka bagimu surga.','Mengendalikan amarah adalah bentuk kekuatan sejati seorang muslim.'],
+ ['Menuntut Ilmu','HR. Ibnu Majah','طَلَبُ الْعِلْمِ فَرِيضَةٌ عَلَى كُلِّ مُسْلِمٍ','Menuntut ilmu itu wajib atas setiap muslim.','Belajar sepanjang hayat adalah kewajiban untuk memahami agama dan kehidupan.'],
+ ['Menyayangi Sesama','HR. Bukhari & Muslim','مَنْ لَا يَرْحَمْ لَا يُرْحَمْ','Barangsiapa yang tidak menyayangi, maka ia tidak akan disayangi.','Kasih sayang kepada sesama makhluk mengundang rahmat dari Allah.'],
+ ['Menjaga Lisan','HR. Bukhari & Muslim','مَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الْآخِرِ فَلْيَقُلْ خَيْرًا أَوْ لِيَصْمُتْ','Barangsiapa beriman kepada Allah dan hari akhir, hendaklah ia berkata baik atau diam.','Menjaga ucapan dari perkataan sia-sia atau menyakitkan adalah tanda iman.'],
+ ['Berbakti kepada Orang Tua','HR. Tirmidzi','رِضَا الرَّبِّ فِي رِضَا الْوَالِدِ','Rida Allah terletak pada rida orang tua.','Menghormati dan membahagiakan orang tua membuka pintu keberkahan hidup.'],
+ ['Kejujuran Membawa Kebaikan','HR. Bukhari & Muslim','عَلَيْكُمْ بِالصِّدْقِ','Hendaklah kalian senantiasa berlaku jujur.','Kejujuran membimbing seseorang kepada kebaikan dan ketenangan hati.']
+].map(([title,riwayat,arabic,arti,penjelasan])=>({title,riwayat,arabic,arti,penjelasan}));
+
+const ISLAMIC_NEWS_DEFAULT = [
+ {
+   tag:'Masjidil Haram',
+   title:'Otoritas Saudi Tangkap WNI Calo Hajar Aswad di Masjidil Haram',
+   summary:'Otoritas keamanan Arab Saudi mengamankan seorang WNI mukimin yang kedapatan menawarkan jasa percaloan mencium Hajar Aswad kepada jemaah umrah. Kementerian Haji dan Umrah RI menegaskan pelaku akan diproses hukum, dideportasi, dan masuk daftar hitam, sementara PP Muhammadiyah, PBNU, dan HIMPUH mengecam praktik tersebut.',
+   source:'Detik / Kompas',
+   date:'Desember 2026',
+   url:'https://www.detik.com'
+ },
+ {
+   tag:'Fatwa & Ibadah',
+   title:'MUI & HIMPUH Ingatkan Hukum Mencium Hajar Aswad Itu Sunnah',
+   summary:'Menanggapi maraknya percaloan demi mencium Hajar Aswad, Komisi Fatwa MUI dan asosiasi travel umrah HIMPUH menegaskan mencium Hajar Aswad hukumnya sunnah, bukan rukun haji atau umrah. Jemaah diimbau tidak memaksakan diri berdesakan hingga membahayakan diri sendiri maupun jemaah lain.',
+   source:'Republika',
+   date:'Desember 2026',
+   url:'https://www.republika.co.id'
+ },
+ {
+   tag:'Haji 2027',
+   title:'Arab Saudi Buka Pendaftaran Awal Haji Domestik 1448 H lewat Nusuk',
+   summary:'Menjelang musim haji 1448 H / 2027 M, Kementerian Haji dan Umrah Arab Saudi mulai membuka tahapan pendaftaran data bagi calon jemaah domestik melalui aplikasi Nusuk sebagai bagian dari persiapan pemesanan paket haji lebih dini.',
+   source:'Detik Hikmah',
+   date:'Desember 2026',
+   url:'https://www.detik.com'
+ },
+ {
+   tag:'Umrah',
+   title:'Kemenhaj RI Perkuat Pengawasan & Perlindungan Jemaah Umrah',
+   summary:'Seiring tingginya jumlah jemaah umrah asal Indonesia setiap tahun, Kemenhaj RI memperluas sistem perlindungan mulai dari keberangkatan, titik transit, hingga penguatan fungsi layanan di Arab Saudi agar aduan jemaah dapat ditangani lebih cepat.',
+   source:'Kemenhaj / Antara',
+   date:'Desember 2026',
+   url:'https://www.antaranews.com'
+ },
+ {
+   tag:'Halal & UMKM',
+   title:'BPJPH Kemenag Catat Lebih dari 4 Juta Sertifikat Halal Diterbitkan',
+   summary:'Ekosistem halal nasional terus tumbuh pesat. Kemenag melalui BPJPH melaporkan lebih dari empat juta sertifikat halal telah diterbitkan dengan mayoritas penerima berasal dari pelaku UMKM di seluruh Indonesia.',
+   source:'Kemenag RI',
+   date:'2026',
+   url:'https://www.kemenag.go.id'
+ },
+ {
+   tag:'Zakat',
+   title:'BAZNAS & Kemenag Tetapkan Nisab Zakat Penghasilan 2026',
+   summary:'BAZNAS bersama Kementerian Agama menyesuaikan nisab zakat penghasilan dan jasa tahun 2026 setara 85 gram emas (sekitar Rp7,64 juta per bulan) serta memperkuat sinergi bersama lembaga amil zakat ormas Islam seperti Lazisnu dan Lazismu.',
+   source:'BAZNAS / Kemenag',
+   date:'2026',
+   url:'https://www.suaramuhammadiyah.id'
+ }
+];
+
+const BUILTIN_SURAHS = [
+ {"nomor":1,"nama":"الفاتحة","namaLatin":"Al-Fatihah","jumlahAyat":7,"tempatTurun":"Mekah","arti":"Pembukaan"},
+ {"nomor":2,"nama":"البقرة","namaLatin":"Al-Baqarah","jumlahAyat":286,"tempatTurun":"Madinah","arti":"Sapi"},
+ {"nomor":3,"nama":"اٰل عمران","namaLatin":"Ali 'Imran","jumlahAyat":200,"tempatTurun":"Madinah","arti":"Keluarga Imran"},
+ {"nomor":4,"nama":"النساۤء","namaLatin":"An-Nisa'","jumlahAyat":176,"tempatTurun":"Madinah","arti":"Wanita"},
+ {"nomor":5,"nama":"الماۤئدة","namaLatin":"Al-Ma'idah","jumlahAyat":120,"tempatTurun":"Madinah","arti":"Hidangan"},
+ {"nomor":6,"nama":"الانعام","namaLatin":"Al-An'am","jumlahAyat":165,"tempatTurun":"Mekah","arti":"Binatang Ternak"},
+ {"nomor":7,"nama":"الاعراف","namaLatin":"Al-A'raf","jumlahAyat":206,"tempatTurun":"Mekah","arti":"Tempat Tertinggi"},
+ {"nomor":8,"nama":"الانفال","namaLatin":"Al-Anfal","jumlahAyat":75,"tempatTurun":"Madinah","arti":"Rampasan Perang"},
+ {"nomor":9,"nama":"التوبة","namaLatin":"At-Taubah","jumlahAyat":129,"tempatTurun":"Madinah","arti":"Pengampunan"},
+ {"nomor":10,"nama":"يونس","namaLatin":"Yunus","jumlahAyat":109,"tempatTurun":"Mekah","arti":"Yunus"},
+ {"nomor":11,"nama":"هود","namaLatin":"Hud","jumlahAyat":123,"tempatTurun":"Mekah","arti":"Hud"},
+ {"nomor":12,"nama":"يوسف","namaLatin":"Yusuf","jumlahAyat":111,"tempatTurun":"Mekah","arti":"Yusuf"},
+ {"nomor":13,"nama":"الرّعد","namaLatin":"Ar-Ra'd","jumlahAyat":43,"tempatTurun":"Madinah","arti":"Guruh"},
+ {"nomor":14,"nama":"ابرٰهيم","namaLatin":"Ibrahim","jumlahAyat":52,"tempatTurun":"Mekah","arti":"Ibrahim"},
+ {"nomor":15,"nama":"الحجر","namaLatin":"Al-Hijr","jumlahAyat":99,"tempatTurun":"Mekah","arti":"Hijr"},
+ {"nomor":16,"nama":"النحل","namaLatin":"An-Nahl","jumlahAyat":128,"tempatTurun":"Mekah","arti":"Lebah"},
+ {"nomor":17,"nama":"الاسراۤء","namaLatin":"Al-Isra'","jumlahAyat":111,"tempatTurun":"Mekah","arti":"Memperjalankan Malam Hari"},
+ {"nomor":18,"nama":"الكهف","namaLatin":"Al-Kahf","jumlahAyat":110,"tempatTurun":"Mekah","arti":"Goa"},
+ {"nomor":19,"nama":"مريم","namaLatin":"Maryam","jumlahAyat":98,"tempatTurun":"Mekah","arti":"Maryam"},
+ {"nomor":20,"nama":"طٰهٰ","namaLatin":"Taha","jumlahAyat":135,"tempatTurun":"Mekah","arti":"Taha"},
+ {"nomor":21,"nama":"الانبياۤء","namaLatin":"Al-Anbiya'","jumlahAyat":112,"tempatTurun":"Mekah","arti":"Para Nabi"},
+ {"nomor":22,"nama":"الحج","namaLatin":"Al-Hajj","jumlahAyat":78,"tempatTurun":"Madinah","arti":"Haji"},
+ {"nomor":23,"nama":"المؤمنون","namaLatin":"Al-Mu'minun","jumlahAyat":118,"tempatTurun":"Mekah","arti":"Orang-Orang Mukmin"},
+ {"nomor":24,"nama":"النّور","namaLatin":"An-Nur","jumlahAyat":64,"tempatTurun":"Madinah","arti":"Cahaya"},
+ {"nomor":25,"nama":"الفرقان","namaLatin":"Al-Furqan","jumlahAyat":77,"tempatTurun":"Mekah","arti":"Pembeda"},
+ {"nomor":26,"nama":"الشعراۤء","namaLatin":"Asy-Syu'ara'","jumlahAyat":227,"tempatTurun":"Mekah","arti":"Para Penyair"},
+ {"nomor":27,"nama":"النمل","namaLatin":"An-Naml","jumlahAyat":93,"tempatTurun":"Mekah","arti":"Semut-semut"},
+ {"nomor":28,"nama":"القصص","namaLatin":"Al-Qasas","jumlahAyat":88,"tempatTurun":"Mekah","arti":"Kisah-Kisah"},
+ {"nomor":29,"nama":"العنكبوت","namaLatin":"Al-'Ankabut","jumlahAyat":69,"tempatTurun":"Mekah","arti":"Laba-Laba"},
+ {"nomor":30,"nama":"الرّوم","namaLatin":"Ar-Rum","jumlahAyat":60,"tempatTurun":"Mekah","arti":"Romawi"},
+ {"nomor":31,"nama":"لقمٰن","namaLatin":"Luqman","jumlahAyat":34,"tempatTurun":"Mekah","arti":"Luqman"},
+ {"nomor":32,"nama":"السّجدة","namaLatin":"As-Sajdah","jumlahAyat":30,"tempatTurun":"Mekah","arti":"Sajdah"},
+ {"nomor":33,"nama":"الاحزاب","namaLatin":"Al-Ahzab","jumlahAyat":73,"tempatTurun":"Madinah","arti":"Golongan Yang Bersekutu"},
+ {"nomor":34,"nama":"سبأ","namaLatin":"Saba'","jumlahAyat":54,"tempatTurun":"Mekah","arti":"Saba'"},
+ {"nomor":35,"nama":"فاطر","namaLatin":"Fatir","jumlahAyat":45,"tempatTurun":"Mekah","arti":"Maha Pencipta"},
+ {"nomor":36,"nama":"يٰسۤ","namaLatin":"Yasin","jumlahAyat":83,"tempatTurun":"Mekah","arti":"Yasin"},
+ {"nomor":37,"nama":"الصّٰۤفّٰت","namaLatin":"As-Saffat","jumlahAyat":182,"tempatTurun":"Mekah","arti":"Barisan-Barisan"},
+ {"nomor":38,"nama":"ص","namaLatin":"Sad","jumlahAyat":88,"tempatTurun":"Mekah","arti":"Sad"},
+ {"nomor":39,"nama":"الزمر","namaLatin":"Az-Zumar","jumlahAyat":75,"tempatTurun":"Mekah","arti":"Rombongan"},
+ {"nomor":40,"nama":"غافر","namaLatin":"Ghafir","jumlahAyat":85,"tempatTurun":"Mekah","arti":"Maha Pengampun"},
+ {"nomor":41,"nama":"فصّلت","namaLatin":"Fussilat","jumlahAyat":54,"tempatTurun":"Mekah","arti":"Yang Dijelaskan"},
+ {"nomor":42,"nama":"الشورى","namaLatin":"Asy-Syura","jumlahAyat":53,"tempatTurun":"Mekah","arti":"Musyawarah"},
+ {"nomor":43,"nama":"الزخرف","namaLatin":"Az-Zukhruf","jumlahAyat":89,"tempatTurun":"Mekah","arti":"Perhiasan"},
+ {"nomor":44,"nama":"الدخان","namaLatin":"Ad-Dukhan","jumlahAyat":59,"tempatTurun":"Mekah","arti":"Kabut"},
+ {"nomor":45,"nama":"الجاثية","namaLatin":"Al-Jasiyah","jumlahAyat":37,"tempatTurun":"Mekah","arti":"Berlutut"},
+ {"nomor":46,"nama":"الاحقاف","namaLatin":"Al-Ahqaf","jumlahAyat":35,"tempatTurun":"Mekah","arti":"Bukit Pasir"},
+ {"nomor":47,"nama":"محمّد","namaLatin":"Muhammad","jumlahAyat":38,"tempatTurun":"Madinah","arti":"Muhammad"},
+ {"nomor":48,"nama":"الفتح","namaLatin":"Al-Fath","jumlahAyat":29,"tempatTurun":"Madinah","arti":"Kemenangan"},
+ {"nomor":49,"nama":"الحجرٰت","namaLatin":"Al-Hujurat","jumlahAyat":18,"tempatTurun":"Madinah","arti":"Kamar-Kamar"},
+ {"nomor":50,"nama":"ق","namaLatin":"Qaf","jumlahAyat":45,"tempatTurun":"Mekah","arti":"Qaf"},
+ {"nomor":51,"nama":"الذّٰريٰت","namaLatin":"Az-Zariyat","jumlahAyat":60,"tempatTurun":"Mekah","arti":"Angin yang Menerbangkan"},
+ {"nomor":52,"nama":"الطور","namaLatin":"At-Tur","jumlahAyat":49,"tempatTurun":"Mekah","arti":"Bukit Tursina"},
+ {"nomor":53,"nama":"النجم","namaLatin":"An-Najm","jumlahAyat":62,"tempatTurun":"Mekah","arti":"Bintang"},
+ {"nomor":54,"nama":"القمر","namaLatin":"Al-Qamar","jumlahAyat":55,"tempatTurun":"Mekah","arti":"Bulan"},
+ {"nomor":55,"nama":"الرحمن","namaLatin":"Ar-Rahman","jumlahAyat":78,"tempatTurun":"Madinah","arti":"Maha Pengasih"},
+ {"nomor":56,"nama":"الواقعة","namaLatin":"Al-Waqi'ah","jumlahAyat":96,"tempatTurun":"Mekah","arti":"Hari Kiamat"},
+ {"nomor":57,"nama":"الحديد","namaLatin":"Al-Hadid","jumlahAyat":29,"tempatTurun":"Madinah","arti":"Besi"},
+ {"nomor":58,"nama":"المجادلة","namaLatin":"Al-Mujadilah","jumlahAyat":22,"tempatTurun":"Madinah","arti":"Gugatan"},
+ {"nomor":59,"nama":"الحشر","namaLatin":"Al-Hasyr","jumlahAyat":24,"tempatTurun":"Madinah","arti":"Pengusiran"},
+ {"nomor":60,"nama":"الممتحنة","namaLatin":"Al-Mumtahanah","jumlahAyat":13,"tempatTurun":"Madinah","arti":"Wanita Yang Diuji"},
+ {"nomor":61,"nama":"الصّفّ","namaLatin":"As-Saff","jumlahAyat":14,"tempatTurun":"Madinah","arti":"Barisan"},
+ {"nomor":62,"nama":"الجمعة","namaLatin":"Al-Jumu'ah","jumlahAyat":11,"tempatTurun":"Madinah","arti":"Jumat"},
+ {"nomor":63,"nama":"المنٰفقون","namaLatin":"Al-Munafiqun","jumlahAyat":11,"tempatTurun":"Madinah","arti":"Orang-Orang Munafik"},
+ {"nomor":64,"nama":"التغابن","namaLatin":"At-Tagabun","jumlahAyat":18,"tempatTurun":"Madinah","arti":"Pengungkapan Kesalahan"},
+ {"nomor":65,"nama":"الطلاق","namaLatin":"At-Talaq","jumlahAyat":12,"tempatTurun":"Madinah","arti":"Talak"},
+ {"nomor":66,"nama":"التحريم","namaLatin":"At-Tahrim","jumlahAyat":12,"tempatTurun":"Madinah","arti":"Pengharaman"},
+ {"nomor":67,"nama":"الملك","namaLatin":"Al-Mulk","jumlahAyat":30,"tempatTurun":"Mekah","arti":"Kerajaan"},
+ {"nomor":68,"nama":"القلم","namaLatin":"Al-Qalam","jumlahAyat":52,"tempatTurun":"Mekah","arti":"Pena"},
+ {"nomor":69,"nama":"الحاۤقّة","namaLatin":"Al-Haqqah","jumlahAyat":52,"tempatTurun":"Mekah","arti":"Hari Kiamat"},
+ {"nomor":70,"nama":"المعارج","namaLatin":"Al-Ma'arij","jumlahAyat":44,"tempatTurun":"Mekah","arti":"Tempat Naik"},
+ {"nomor":71,"nama":"نوح","namaLatin":"Nuh","jumlahAyat":28,"tempatTurun":"Mekah","arti":"Nuh"},
+ {"nomor":72,"nama":"الجن","namaLatin":"Al-Jinn","jumlahAyat":28,"tempatTurun":"Mekah","arti":"Jin"},
+ {"nomor":73,"nama":"المزّمّل","namaLatin":"Al-Muzzammil","jumlahAyat":20,"tempatTurun":"Mekah","arti":"Orang Yang Berselimut"},
+ {"nomor":74,"nama":"المدّثّر","namaLatin":"Al-Muddassir","jumlahAyat":56,"tempatTurun":"Mekah","arti":"Orang Yang Berkemul"},
+ {"nomor":75,"nama":"القيٰمة","namaLatin":"Al-Qiyamah","jumlahAyat":40,"tempatTurun":"Mekah","arti":"Hari Kiamat"},
+ {"nomor":76,"nama":"الانسان","namaLatin":"Al-Insan","jumlahAyat":31,"tempatTurun":"Madinah","arti":"Manusia"},
+ {"nomor":77,"nama":"المرسلٰت","namaLatin":"Al-Mursalat","jumlahAyat":50,"tempatTurun":"Mekah","arti":"Malaikat Yang Diutus"},
+ {"nomor":78,"nama":"النبأ","namaLatin":"An-Naba'","jumlahAyat":40,"tempatTurun":"Mekah","arti":"Berita Besar"},
+ {"nomor":79,"nama":"النّٰزعٰت","namaLatin":"An-Nazi'at","jumlahAyat":46,"tempatTurun":"Mekah","arti":"Malaikat Yang Mencabut"},
+ {"nomor":80,"nama":"عبس","namaLatin":"'Abasa","jumlahAyat":42,"tempatTurun":"Mekah","arti":"Bermuka Masam"},
+ {"nomor":81,"nama":"التكوير","namaLatin":"At-Takwir","jumlahAyat":29,"tempatTurun":"Mekah","arti":"Penggulungan"},
+ {"nomor":82,"nama":"الانفطار","namaLatin":"Al-Infitar","jumlahAyat":19,"tempatTurun":"Mekah","arti":"Terbelah"},
+ {"nomor":83,"nama":"المطفّفين","namaLatin":"Al-Mutaffifin","jumlahAyat":36,"tempatTurun":"Mekah","arti":"Orang-Orang Curang"},
+ {"nomor":84,"nama":"الانشقاق","namaLatin":"Al-Insyiqaq","jumlahAyat":25,"tempatTurun":"Mekah","arti":"Terbelah"},
+ {"nomor":85,"nama":"البروج","namaLatin":"Al-Buruj","jumlahAyat":22,"tempatTurun":"Mekah","arti":"Gugusan Bintang"},
+ {"nomor":86,"nama":"الطارق","namaLatin":"At-Tariq","jumlahAyat":17,"tempatTurun":"Mekah","arti":"Yang Datang Di Malam Hari"},
+ {"nomor":87,"nama":"الاعلى","namaLatin":"Al-A'la","jumlahAyat":19,"tempatTurun":"Mekah","arti":"Maha Tinggi"},
+ {"nomor":88,"nama":"الغاشية","namaLatin":"Al-Gasyiyah","jumlahAyat":26,"tempatTurun":"Mekah","arti":"Hari Kiamat"},
+ {"nomor":89,"nama":"الفجر","namaLatin":"Al-Fajr","jumlahAyat":30,"tempatTurun":"Mekah","arti":"Fajar"},
+ {"nomor":90,"nama":"البلد","namaLatin":"Al-Balad","jumlahAyat":20,"tempatTurun":"Mekah","arti":"Negeri"},
+ {"nomor":91,"nama":"الشمس","namaLatin":"Asy-Syams","jumlahAyat":15,"tempatTurun":"Mekah","arti":"Matahari"},
+ {"nomor":92,"nama":"الّيل","namaLatin":"Al-Lail","jumlahAyat":21,"tempatTurun":"Mekah","arti":"Malam"},
+ {"nomor":93,"nama":"الضحى","namaLatin":"Ad-Duha","jumlahAyat":11,"tempatTurun":"Mekah","arti":"Duha"},
+ {"nomor":94,"nama":"الشرح","namaLatin":"Al-Insyirah","jumlahAyat":8,"tempatTurun":"Mekah","arti":"Lapang"},
+ {"nomor":95,"nama":"التين","namaLatin":"At-Tin","jumlahAyat":8,"tempatTurun":"Mekah","arti":"Buah Tin"},
+ {"nomor":96,"nama":"العلق","namaLatin":"Al-'Alaq","jumlahAyat":19,"tempatTurun":"Mekah","arti":"Segumpal Darah"},
+ {"nomor":97,"nama":"القدر","namaLatin":"Al-Qadr","jumlahAyat":5,"tempatTurun":"Mekah","arti":"Kemuliaan"},
+ {"nomor":98,"nama":"البيّنة","namaLatin":"Al-Bayyinah","jumlahAyat":8,"tempatTurun":"Madinah","arti":"Bukti Nyata"},
+ {"nomor":99,"nama":"الزلزلة","namaLatin":"Az-Zalzalah","jumlahAyat":8,"tempatTurun":"Madinah","arti":"Guncangan"},
+ {"nomor":100,"nama":"العٰديٰت","namaLatin":"Al-'Adiyat","jumlahAyat":11,"tempatTurun":"Mekah","arti":"Kuda Yang Berlari Kencang"},
+ {"nomor":101,"nama":"القارعة","namaLatin":"Al-Qari'ah","jumlahAyat":11,"tempatTurun":"Mekah","arti":"Hari Kiamat"},
+ {"nomor":102,"nama":"التكاثر","namaLatin":"At-Takasur","jumlahAyat":8,"tempatTurun":"Mekah","arti":"Bermegah-Megahan"},
+ {"nomor":103,"nama":"العصر","namaLatin":"Al-'Asr","jumlahAyat":3,"tempatTurun":"Mekah","arti":"Masa"},
+ {"nomor":104,"nama":"الهمزة","namaLatin":"Al-Humazah","jumlahAyat":9,"tempatTurun":"Mekah","arti":"Pengumpat"},
+ {"nomor":105,"nama":"الفيل","namaLatin":"Al-Fil","jumlahAyat":5,"tempatTurun":"Mekah","arti":"Gajah"},
+ {"nomor":106,"nama":"قريش","namaLatin":"Quraisy","jumlahAyat":4,"tempatTurun":"Mekah","arti":"Quraisy"},
+ {"nomor":107,"nama":"الماعون","namaLatin":"Al-Ma'un","jumlahAyat":7,"tempatTurun":"Mekah","arti":"Barang Yang Berguna"},
+ {"nomor":108,"nama":"الكوثر","namaLatin":"Al-Kausar","jumlahAyat":3,"tempatTurun":"Mekah","arti":"Pemberian Yang Banyak"},
+ {"nomor":109,"nama":"الكٰفرون","namaLatin":"Al-Kafirun","jumlahAyat":6,"tempatTurun":"Mekah","arti":"Orang-Orang kafir"},
+ {"nomor":110,"nama":"النصر","namaLatin":"An-Nasr","jumlahAyat":3,"tempatTurun":"Madinah","arti":"Pertolongan"},
+ {"nomor":111,"nama":"اللهب","namaLatin":"Al-Lahab","jumlahAyat":5,"tempatTurun":"Mekah","arti":"Api Yang Bergejolak"},
+ {"nomor":112,"nama":"الاخلاص","namaLatin":"Al-Ikhlas","jumlahAyat":4,"tempatTurun":"Mekah","arti":"Ikhlas"},
+ {"nomor":113,"nama":"الفلق","namaLatin":"Al-Falaq","jumlahAyat":5,"tempatTurun":"Madinah","arti":"Subuh"},
+ {"nomor":114,"nama":"الناس","namaLatin":"An-Nas","jumlahAyat":6,"tempatTurun":"Madinah","arti":"Manusia"}
+];
+
+const BUILTIN_AYAT = {
+ 1: {
+   nomor:1,nama:'الفاتحة',namaLatin:'Al-Fatihah',jumlahAyat:7,tempatTurun:'Mekah',arti:'Pembukaan',
+   ayat:[
+     {nomorAyat:1,teksArab:'بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ',teksLatin:'Bismillāhir-raḥmānir-raḥīm(i).',teksIndonesia:'Dengan nama Allah Yang Maha Pengasih, Maha Penyayang.'},
+     {nomorAyat:2,teksArab:'اَلْحَمْدُ لِلّٰهِ رَبِّ الْعٰلَمِيْنَ',teksLatin:'Al-ḥamdu lillāhi rabbil-‘ālamīn(a).',teksIndonesia:'Segala puji bagi Allah, Tuhan seluruh alam,'},
+     {nomorAyat:3,teksArab:'الرَّحْمٰنِ الرَّحِيْمِ',teksLatin:'Ar-raḥmānir-raḥīm(i).',teksIndonesia:'Yang Maha Pengasih, Maha Penyayang,'},
+     {nomorAyat:4,teksArab:'مٰلِكِ يَوْمِ الدِّيْنِ',teksLatin:'Māliki yaumid-dīn(i).',teksIndonesia:'Pemilik hari pembalasan.'},
+     {nomorAyat:5,teksArab:'اِيَّاكَ نَعْبُدُ وَاِيَّاكَ نَسْتَعِيْنُ',teksLatin:'Iyyāka na‘budu wa iyyāka nasta‘īn(u).',teksIndonesia:'Hanya kepada Engkaulah kami menyembah dan hanya kepada Engkaulah kami mohon pertolongan.'},
+     {nomorAyat:6,teksArab:'اِهْدِنَا الصِّرَاطَ الْمُسْتَقِيْمَ',teksLatin:'Ihdinaṣ-ṣirāṭal-mustaqīm(a).',teksIndonesia:'Tunjukilah kami jalan yang lurus,'},
+     {nomorAyat:7,teksArab:'صِرَاطَ الَّذِيْنَ اَنْعَمْتَ عَلَيْهِمْ ەۙ غَيْرِ الْمَغْضُوْبِ عَلَيْهِمْ وَلَا الضَّاۤلِّيْنَ',teksLatin:'Ṣirāṭal-lażīna an‘amta ‘alaihim gairil-magḍūbi ‘alaihim wa laḍ-ḍāllīn(a).',teksIndonesia:'(yaitu) jalan orang-orang yang telah Engkau beri nikmat kepadanya; bukan (jalan) mereka yang dimurkai, dan bukan (pula jalan) mereka yang sesat.'}
+   ]
+ },
+ 112: {
+   nomor:112,nama:'الإخلاص',namaLatin:'Al-Ikhlas',jumlahAyat:4,tempatTurun:'Mekah',arti:'Ikhlas',
+   ayat:[
+     {nomorAyat:1,teksArab:'قُلْ هُوَ اللّٰهُ اَحَدٌ',teksLatin:'Qul huwallāhu aḥad(un).',teksIndonesia:'Katakanlah (Muhammad), "Dialah Allah, Yang Maha Esa.'},
+     {nomorAyat:2,teksArab:'اَللّٰهُ الصَّمَدُ',teksLatin:'Allāhuṣ-ṣamad(u).',teksIndonesia:'Allah tempat meminta segala sesuatu.'},
+     {nomorAyat:3,teksArab:'لَمْ يَلِدْ وَلَمْ يُوْلَدْ',teksLatin:'Lam yalid wa lam yūlad.',teksIndonesia:'(Allah) tidak beranak dan tidak pula diperanakkan.'},
+     {nomorAyat:4,teksArab:'وَلَمْ يَكُنْ لَّهٗ كُفُوًا اَحَدٌ',teksLatin:'Wa lam yakul lahū kufuwan aḥad(un).',teksIndonesia:'Dan tidak ada sesuatu yang setara dengan Dia."'}
+   ]
+ },
+ 113: {
+   nomor:113,nama:'الفلق',namaLatin:'Al-Falaq',jumlahAyat:5,tempatTurun:'Mekah',arti:'Subuh',
+   ayat:[
+     {nomorAyat:1,teksArab:'قُلْ اَعُوْذُ بِرَبِّ الْفَلَقِ',teksLatin:'Qul a‘ūżu birabbil-falaq(i).',teksIndonesia:'Katakanlah, "Aku berlindung kepada Tuhan yang menguasai subuh (fajar),'},
+     {nomorAyat:2,teksArab:'مِنْ شَرِّ مَا خَلَقَ',teksLatin:'Min syarri mā khalaq(a).',teksIndonesia:'dari kejahatan (makhluk yang) Dia ciptakan,'},
+     {nomorAyat:3,teksArab:'وَمِنْ شَرِّ غَاسِقٍ اِذَا وَقَبَ',teksLatin:'Wa min syarri gāsiqin iżā waqab(a).',teksIndonesia:'dan dari kejahatan malam apabila telah gelap gulita,'},
+     {nomorAyat:4,teksArab:'وَمِنْ شَرِّ النَّفّٰثٰتِ فِى الْعُقَدِ',teksLatin:'Wa min syarrin-naffāṡāti fil-‘uqad(i).',teksIndonesia:'dan dari kejahatan (perempuan-perempuan) penyihir yang meniup pada buhul-buhul (talinya),'},
+     {nomorAyat:5,teksArab:'وَمِنْ شَرِّ حَاسِدٍ اِذَا حَسَدَ',teksLatin:'Wa min syarri ḥāsidin iżā ḥasad(a).',teksIndonesia:'dan dari kejahatan orang yang dengki apabila dia dengki."'}
+   ]
+ },
+ 114: {
+   nomor:114,nama:'الناس',namaLatin:'An-Nas',jumlahAyat:6,tempatTurun:'Mekah',arti:'Manusia',
+   ayat:[
+     {nomorAyat:1,teksArab:'قُلْ اَعُوْذُ بِرَبِّ النَّاسِ',teksLatin:'Qul a‘ūżu birabbin-nās(i).',teksIndonesia:'Katakanlah, "Aku berlindung kepada Tuhannya manusia,'},
+     {nomorAyat:2,teksArab:'مَلِكِ النَّاسِ',teksLatin:'Malikin-nās(i).',teksIndonesia:'Raja manusia,'},
+     {nomorAyat:3,teksArab:'اِلٰهِ النَّاسِ',teksLatin:'Ilāhin-nās(i).',teksIndonesia:'sembahan manusia,'},
+     {nomorAyat:4,teksArab:'مِنْ شَرِّ الْوَسْوَاسِ ەۙ الْخَنَّاسِ',teksLatin:'Min syarril-waswāsil-khannās(i).',teksIndonesia:'dari kejahatan (bisikan) setan yang bersembunyi,'},
+     {nomorAyat:5,teksArab:'الَّذِيْ يُوَسْوِسُ فِيْ صُدُوْرِ النَّاسِ',teksLatin:'Allażī yuwaswisu fī ṣudūrin-nās(i).',teksIndonesia:'yang membisikkan (kejahatan) ke dalam dada manusia,'},
+     {nomorAyat:6,teksArab:'مِنَ الْجِنَّةِ وَالنَّاسِ',teksLatin:'Minal-jinnati wan-nās(i).',teksIndonesia:'dari (golongan) jin dan manusia."'}
+   ]
+ }
+};
+
+const rad = d => d*Math.PI/180, deg = r => r*180/Math.PI;
+function getCalcPrefs(){
+  const mKey = CALC_METHODS[store.get('calc_method')] ? store.get('calc_method') : 'kemenag';
+  const mazhab = store.get('asr_mazhab') === 'hanafi' ? 'hanafi' : 'shafi';
+  const ikhtiyatRaw = parseInt(store.get('prayer_ikhtiyat'), 10);
+  const ikhtiyat = Number.isFinite(ikhtiyatRaw) ? clamp(ikhtiyatRaw, 0, 5) : 2;
+  return { mKey, method: CALC_METHODS[mKey], mazhab, ikhtiyat };
+}
+function updateFormulaInfo(){
+  const el = $('formula-info');
+  if(!el) return;
+  const { method, mazhab, ikhtiyat } = getCalcPrefs();
+  const ishaTxt = method.ishaMin ? `${method.ishaMin} mnt setelah Magrib` : `Isya ${method.isha}°`;
+  el.textContent = `Jadwal dihitung di HP (${method.name}: Subuh ${method.fajr}°, ${ishaTxt}, Asar ${mazhab==='hanafi'?'Hanafi':'Syafi\'i'}, ikhtiyat +${ikhtiyat} menit). Cocokkan kembali dengan jadwal resmi setempat bila perlu.`;
+}
+function prayerTimes(date,lat,lng){
+  const { method, mazhab, ikhtiyat } = getCalcPrefs();
+  const day = Date.UTC(date.getFullYear(),date.getMonth(),date.getDate());
+  const D = day/864e5 + 0.5 - 10957.5 - lng/360;
+  const g = rad(357.529 + 0.98560028*D), q = 280.459 + 0.98564736*D;
+  const L = rad(q + 1.915*Math.sin(g) + 0.020*Math.sin(2*g));
+  const e = rad(23.439 - 0.00000036*D);
+  const ra = deg(Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L)))/15;
+  const eqt = ((q/15 - ra)%24 + 36)%24 - 12;
+  const dec = Math.asin(clamp(Math.sin(e)*Math.sin(L),-1,1)), phi = rad(clamp(lat,-65,65));
+  const noon = 12 - lng/15 - eqt;
+  const cosDenom = Math.cos(phi)*Math.cos(dec) || 1e-9;
+  const angle = alt => deg(Math.acos(clamp((Math.sin(rad(alt)) - Math.sin(phi)*Math.sin(dec))/cosDenom,-1,1)))/15;
+  const shadow = mazhab === 'hanafi' ? 2 : 1;
+  const asr = deg(Math.atan(1/(shadow + Math.tan(Math.abs(phi-dec)))));
+  const maghribH = noon + angle(-0.833);
+  const ishaH = method.ishaMin ? maghribH + method.ishaMin/60 : noon + angle(-method.isha);
+  const hours = {Fajr:noon-angle(-method.fajr),Dhuhr:noon,Asr:noon+angle(asr),Maghrib:maghribH,Isha:ishaH};
+  const out = {};
+  for(const k in hours) out[k] = Number.isFinite(hours[k]) ? Math.ceil((day + hours[k]*36e5)/6e4)*6e4 + ikhtiyat*6e4 : NaN;
+  return out;
+}
+function qiblaBearing(lat,lng){
+  const k = rad(21.4225), d = rad(39.8262-lng), p = rad(lat);
+  return (deg(Math.atan2(Math.sin(d), Math.cos(p)*Math.tan(k) - Math.sin(p)*Math.cos(d))) + 360)%360;
+}
+const hm = t => Number.isFinite(t) ? `${pad(new Date(t).getHours())}:${pad(new Date(t).getMinutes())}` : '--:--';
+function zoneName(d){
+  const o = -d.getTimezoneOffset()/60;
+  return ({7:'WIB',8:'WITA',9:'WIT'})[o] || `GMT${o>=0?'+':''}${o}`;
+}
+function applyPlace(){
+  QIBLA = Math.round(qiblaBearing(place.lat, place.lng));
+  $('place').textContent = place.name;
+  $('location-info').textContent = `${place.name} (${place.lat.toFixed(3)}, ${place.lng.toFixed(3)})`;
+  $('qibla-title').textContent = `Kiblat ${QIBLA}° dari utara`;
+  $('needle').style.transform = `rotate(${QIBLA}deg)`;
+}
+
+let _cache = {key:'',times:null,all:null,dateStr:'',zoneStr:''};
+function getDayCache(d){
+  const { mKey, mazhab, ikhtiyat } = getCalcPrefs();
+  const key = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}|${place.lat}|${place.lng}|${mKey}|${mazhab}|${ikhtiyat}`;
+  if(_cache.key !== key){
+    const times = [-1,0,1].map(n=>prayerTimes(new Date(d.getFullYear(),d.getMonth(),d.getDate()+n,12),place.lat,place.lng));
+    const all = times.flatMap(t=>PRAYERS.map(([k,label])=>({key:k,label,t:t[k]}))).filter(x=>Number.isFinite(x.t)).sort((a,b)=>a.t-b.t);
+    _cache = {
+      key,times,all,
+      dateStr:d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),
+      zoneStr:zoneName(d)
+    };
+  }
+  return _cache;
+}
+
+const isNative = ()=>!!window.Capacitor?.isNativePlatform?.();
+const plugin = name => (isNative() && window.Capacitor?.Plugins?.[name]) || null;
+
+let notifRunning = null, notifAgain = false, channelsReady = false;
+async function ensureChannels(LN){
+  if(channelsReady || window.Capacitor?.getPlatform?.() !== 'android') return;
+  try{
+    await LN.createChannel({id:'azan',name:'Azan Waktu Salat',description:'Notifikasi waktu salat dengan suara azan',importance:5,visibility:1,sound:'azan.wav',vibration:true});
+    await LN.createChannel({id:'salat',name:'Waktu Salat (tanpa azan)',description:'Notifikasi waktu salat dengan suara bawaan',importance:4,visibility:1,vibration:true});
+    channelsReady = true;
+  }catch(e){}
+}
+async function doSchedule(){
+  const LN = plugin('LocalNotifications');
+  if(!LN) return;
+  let perm = await LN.checkPermissions();
+  if(perm.display === 'prompt' || perm.display === 'prompt-with-rationale') perm = await LN.requestPermissions();
+  if(perm.display !== 'granted') return;
+  await ensureChannels(LN);
+
+  const withAzan = $('sound-toggle').checked;
+  const withPre = $('pre-azan-toggle')?.checked;
+  const d = new Date(), now = d.getTime(), list = [];
+  for(let n=0; n<=NOTIF_DAYS; n++){
+    const t = prayerTimes(new Date(d.getFullYear(),d.getMonth(),d.getDate()+n,12),place.lat,place.lng);
+    PRAYERS.forEach(([key,label])=>{ if(Number.isFinite(t[key]) && t[key] > now) list.push({key,label,t:t[key]}); });
+  }
+  const pending = [];
+  list.slice(0, NOTIF_DAYS*5).forEach((x,i)=>{
+    const call = PRAYER_CALLS[x.key];
+    const n = {
+      id:NOTIF_ID_BASE+i,
+      title:call ? call.title : `Waktu ${x.label}`,
+      body:call ? call.body(hm(x.t), place.name) : `Telah masuk waktu ${x.label} (${hm(x.t)}) • ${place.name}`,
+      schedule:{at:new Date(x.t),allowWhileIdle:true},
+      channelId:withAzan?'azan':'salat',
+      extra:{prayer:x.key}
+    };
+    if(withAzan) n.sound = 'azan.wav';
+    pending.push(n);
+    const preTime = x.t - 10*60*1000;
+    if(withPre && preTime > now){
+      pending.push({
+        id:NOTIF_ID_PRE_BASE+i,
+        title:`Sebentar Lagi ${x.label}`,
+        body:call ? call.pre(hm(x.t), place.name) : `10 menit lagi menuju waktu ${x.label} (${hm(x.t)}).`,
+        schedule:{at:new Date(preTime),allowWhileIdle:true},
+        channelId:'salat',
+        extra:{prayer:x.key,pre:true}
+      });
+    }
+  });
+  const existing = await LN.getPending();
+  const ours = (existing.notifications||[]).filter(n=>{ const id = Number(n.id); return id >= NOTIF_ID_BASE && id < NOTIF_ID_LIMIT; });
+  if(ours.length) await LN.cancel({notifications:ours.map(n=>({id:n.id}))});
+  if(pending.length) await LN.schedule({notifications:pending});
+  if(typeof LN.checkExactNotificationSetting === 'function'){
+    try{
+      const ex = await LN.checkExactNotificationSetting();
+      if(ex?.exact_alarm === 'denied' && !store.get('exact_alarm_hint')){
+        store.set('exact_alarm_hint','1');
+        banner('Aktifkan "Alarm & pengingat" di pengaturan HP agar azan tepat waktu.');
+      }
+    }catch(e){}
+  }
+}
+async function scheduleNativeNotifications(){
+  if(!plugin('LocalNotifications')) return;
+  if(notifRunning){ notifAgain = true; return notifRunning; }
+  notifRunning = (async()=>{
+    do{ notifAgain = false; try{ await doSchedule(); }catch(e){} }while(notifAgain);
+    notifRunning = null;
+  })();
+  return notifRunning;
+}
+
+async function getNativeLocation(){
+  const Geo = plugin('Geolocation');
+  if(Geo){
+    let perm = await Geo.checkPermissions();
+    if(perm.location !== 'granted' && perm.coarseLocation !== 'granted') perm = await Geo.requestPermissions();
+    if(perm.location !== 'granted' && perm.coarseLocation !== 'granted') throw new Error('denied');
+    return Geo.getCurrentPosition({enableHighAccuracy:true,timeout:30000});
+  }
+  if(!navigator.geolocation) throw new Error('unsupported');
+  return new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(res,e=>rej(new Error(e.code===1?'denied':'failed')),{enableHighAccuracy:true,timeout:30000}));
+}
+
+let lastNotified = null, listKey = '', tickInterval = null;
+let _lastZone = '', _lastDate = '', _lastNext = '', _lastWaterP = -1, _lastClock = '', _lastSub = '';
+function tick(){
+  const d = new Date(), now = d.getTime(), c = getDayCache(d);
+  const all = c.all, i = all.findIndex(x=>x.t>now);
+  const next = i>=0 ? all[i] : null;
+  const prev = i>0 ? all[i-1] : (i<0 ? all[all.length-1] : null);
+  const clk = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  if(clk !== _lastClock){ $('live-clock').textContent = _lastClock = clk; }
+  if(c.zoneStr !== _lastZone){
+    _lastZone = c.zoneStr;
+    $('zone').textContent = c.zoneStr;
+    $('zone-2').textContent = c.zoneStr;
+  }
+  if(c.dateStr !== _lastDate){
+    $('current-date').textContent = _lastDate = c.dateStr;
+    if(typeof renderStreak === 'function' && dateKey(d) !== _lastStreakDay) renderStreak();
+  }
+  if(next){
+    const s = Math.max(0, Math.ceil((next.t-now)/1000));
+    const nName = `${next.label} ${hm(next.t)}`;
+    if(nName !== _lastNext){ $('next-prayer-name').textContent = _lastNext = nName; }
+    const sub = `- ${pad(Math.floor(s/3600))} : ${pad(Math.floor(s%3600/60))} : ${pad(s%60)}`;
+    if(sub !== _lastSub){ $('next-time').textContent = _lastSub = sub; }
+    if(prev){
+      const wp = clamp(Math.round((now-prev.t)/(next.t-prev.t)*100),0,100);
+      if(wp !== _lastWaterP){ _lastWaterP = wp; $('water').style.setProperty('--p',`${wp}%`); }
+    }
+  }
+  const html = PRAYERS.map(([key,label])=>{
+    const on = next && next.key===key;
+    return `<div class="prayer${on?' on':''}"><span>${label}${on?'<span class="prayer-next">BERIKUTNYA</span>':''}</span><span>${hm(c.times[1][key])}</span></div>`;
+  }).join('');
+  if(html !== listKey) $('prayer-list').innerHTML = listKey = html;
+  if(prev && now-prev.t >= 0 && now-prev.t < LATE_LIMIT){
+    const id = `${prev.key}-${prev.t}`;
+    if(lastNotified !== id && store.get('prayer_last') !== id){
+      lastNotified = id; store.set('prayer_last',id);
+      const call = PRAYER_CALLS[prev.key];
+      banner(call ? call.body(hm(prev.t), place.name) : `Waktu salat ${prev.label} (${hm(prev.t)}) telah tiba.`,true);
+      if($('sound-toggle').checked) playSound(selectedPreset());
+    }
+  }
+}
+const startTicker = ()=>{ if(!tickInterval) tickInterval = setInterval(tick,1000); };
+const stopTicker = ()=>{ if(tickInterval){ clearInterval(tickInterval); tickInterval = null; } };
+
+const mainEl = () => $('main-scroll');
+let currentPanelId = 'tab-home';
+let onPanelChange = null;
+function showPanel(id, dir){
+  const target = $(id);
+  if(!target) return;
+  document.querySelectorAll('.panel').forEach(p=>{
+    if(p !== target){ p.classList.add('hidden'); p.classList.remove('from-left','from-right'); }
+  });
+  target.classList.remove('hidden','from-left','from-right');
+  if(dir === 'right') target.classList.add('from-right');
+  else if(dir === 'left') target.classList.add('from-left');
+  currentPanelId = id;
+  document.body.classList.toggle('quran-compact', id === 'tab-alquran');
+  document.body.classList.toggle('quran-full', id === 'tab-surah-detail' || id === 'tab-dev-info');
+  mainEl()?.scrollTo({top:0,behavior:'auto'});
+  onPanelChange?.(id);
+}
+
+const TAB_NAMES = ['home','hadist','alquran','kiblat','setelan'];
+const PANEL_TAB = {
+  'tab-home':0,'tab-doa-salat-list':0,'tab-doa-harian-list':0,'tab-doa-detail':0,'tab-berita-detail':0,
+  'tab-hadist':1,'tab-hadist-detail':1,
+  'tab-alquran':2,'tab-surah-detail':2,
+  'tab-kiblat':3,
+  'tab-setelan':4,'tab-lokasi':4,'tab-dev-info':4
+};
+const nav = {
+  stack:['tab-home'],tabIndex:0,lastBackPress:0,
+  _pushState(id){
+    try{
+      if(window.history && typeof window.history.pushState === 'function'){
+        window.history.pushState({ app:1, panel:id, depth:this.stack.length }, '');
+      }
+    }catch(e){}
+  },
+  _replaceState(id){
+    try{
+      if(window.history && typeof window.history.replaceState === 'function'){
+        window.history.replaceState({ app:1, panel:id, depth:this.stack.length }, '');
+      }
+    }catch(e){}
+  },
+  syncTab(i){
+    this.tabIndex = i;
+    document.querySelectorAll('.tab').forEach((t,n)=>{ t.classList.toggle('on',n===i); t.setAttribute('aria-selected',n===i?'true':'false'); });
+    const pill = $('pill');
+    if(pill){ pill.style.transform = `translate3d(${i*100}%,0,0)`; }
+  },
+  open(id){
+    if(!$(id) || id === currentPanelId) return;
+    if(this.stack[this.stack.length-1] !== id) this.stack.push(id);
+    if(this.stack.length > 30) this.stack = this.stack.slice(-30);
+    showPanel(id,'right');
+    if(PANEL_TAB[id] !== undefined) this.syncTab(PANEL_TAB[id]);
+    this._pushState(id);
+  },
+  tab(i){
+    const id = `tab-${TAB_NAMES[i]}`;
+    if(id === currentPanelId) return;
+    const dir = i >= this.tabIndex ? 'right' : 'left';
+    if(i === 0){
+      this.stack = ['tab-home'];
+    }else{
+      if(this.stack[this.stack.length-1] !== id) this.stack.push(id);
+      if(this.stack.length > 30) this.stack = this.stack.slice(-30);
+    }
+    showPanel(id, dir); this.syncTab(i);
+    this._pushState(id);
+  },
+  back(fallback){
+    if(this.stack.length > 1){
+      this.stack.pop();
+      const id = this.stack[this.stack.length-1];
+      showPanel(id,'left');
+      if(PANEL_TAB[id] !== undefined) this.syncTab(PANEL_TAB[id]);
+      this._replaceState(id);
+      return true;
+    }
+    if(fallback && fallback !== currentPanelId){
+      this.stack = fallback === 'tab-home' ? ['tab-home'] : ['tab-home', fallback];
+      showPanel(fallback,'left');
+      this.syncTab(PANEL_TAB[fallback] ?? 0);
+      this._replaceState(fallback);
+      return true;
+    }
+    return false;
+  }
+};
+
+/* ===== STREAK SALAT ===== */
+const STREAK_LOG_KEY = 'prayer_streak_log';
+const STREAK_BEST_KEY = 'prayer_streak_best';
+const DAY_SHORT = ['M','S','S','R','K','J','S'];
+let _lastStreakDay = '';
+function dateKey(d){
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+}
+function loadStreakLog(){
+  try{
+    const raw = store.get(STREAK_LOG_KEY);
+    const obj = raw ? JSON.parse(raw) : {};
+    return (obj && typeof obj === 'object') ? obj : {};
+  }catch(e){ return {}; }
+}
+function saveStreakLog(log){
+  const keys = Object.keys(log).sort();
+  if(keys.length > 120){
+    keys.slice(0, keys.length - 120).forEach(k=>{ delete log[k]; });
+  }
+  store.set(STREAK_LOG_KEY, JSON.stringify(log));
+}
+function countDayDone(entry){
+  if(!entry || typeof entry !== 'object') return 0;
+  return PRAYERS.reduce((acc,[k])=>acc + (entry[k] ? 1 : 0), 0);
+}
+function computeStreak(log, todayDate){
+  let cur = 0;
+  const cursor = new Date(todayDate.getFullYear(), todayDate.getMonth(), todayDate.getDate());
+  if(countDayDone(log[dateKey(cursor)]) === 5){
+    cur = 1;
+    cursor.setDate(cursor.getDate() - 1);
+  }else{
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  while(countDayDone(log[dateKey(cursor)]) === 5){
+    cur++;
+    cursor.setDate(cursor.getDate() - 1);
+    if(cur > 3650) break;
+  }
+  let best = parseInt(store.get(STREAK_BEST_KEY) || '0', 10) || 0;
+  if(cur > best){ best = cur; store.set(STREAK_BEST_KEY, String(best)); }
+  return { cur, best };
+}
+function renderStreak(popKey){
+  const checksEl = $('streak-checks'), daysEl = $('streak-days');
+  if(!checksEl || !daysEl) return;
+  const now = new Date();
+  const todayK = dateKey(now);
+  _lastStreakDay = todayK;
+  const log = loadStreakLog();
+  const todayEntry = log[todayK] || {};
+  const done = countDayDone(todayEntry);
+  const { cur, best } = computeStreak(log, now);
+
+  const badge = $('streak-count-badge');
+  if(badge){
+    badge.textContent = `${cur} hari`;
+    if(popKey && done === 5){ badge.classList.remove('pop'); void badge.offsetWidth; badge.classList.add('pop'); }
+  }
+  const bestEl = $('streak-best-label');
+  if(bestEl) bestEl.textContent = `Terbaik: ${best} hari`;
+  const txtEl = $('streak-today-text');
+  if(txtEl) txtEl.innerHTML = `Hari ini: <b>${done} / 5</b>`;
+  const pct = Math.round((done / 5) * 100);
+  const pctEl = $('streak-pct');
+  if(pctEl) pctEl.textContent = `${pct}%`;
+  const fillEl = $('streak-progress-fill');
+  if(fillEl) fillEl.style.width = `${pct}%`;
+
+  const cFrag = document.createDocumentFragment();
+  PRAYERS.forEach(([key, label])=>{
+    const isDone = !!todayEntry[key];
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'streak-chk' + (isDone ? ' done' : '') + (popKey === key ? ' pop' : '');
+    btn.setAttribute('aria-pressed', isDone ? 'true' : 'false');
+    btn.setAttribute('aria-label', `${label} ${isDone ? 'selesai' : 'belum selesai'}`);
+    const ico = document.createElement('i'); ico.textContent = isDone ? '✓' : '';
+    const sp = document.createElement('span'); sp.textContent = label;
+    btn.append(ico, sp);
+    btn.onclick = ()=>togglePrayerStreak(key);
+    cFrag.appendChild(btn);
+  });
+  checksEl.replaceChildren(cFrag);
+
+  const dFrag = document.createDocumentFragment();
+  for(let offset = 6; offset >= 0; offset--){
+    const dt = new Date(now.getFullYear(), now.getMonth(), now.getDate() - offset);
+    const k = dateKey(dt);
+    const cnt = countDayDone(log[k]);
+    const cell = document.createElement('div');
+    cell.className = 'streak-day' + (cnt === 5 ? ' full' : (cnt > 0 ? ' partial' : '')) + (offset === 0 ? ' today' : '');
+    const dot = document.createElement('i'); dot.textContent = cnt === 5 ? '✓' : (cnt > 0 ? String(cnt) : '·');
+    const lbl = document.createElement('span'); lbl.textContent = DAY_SHORT[dt.getDay()];
+    cell.append(dot, lbl);
+    dFrag.appendChild(cell);
+  }
+  daysEl.replaceChildren(dFrag);
+}
+function togglePrayerStreak(key){
+  const now = new Date();
+  const k = dateKey(now);
+  const log = loadStreakLog();
+  if(!log[k] || typeof log[k] !== 'object') log[k] = {};
+  log[k][key] = !log[k][key];
+  saveStreakLog(log);
+  const done = countDayDone(log[k]);
+  const { cur } = computeStreak(log, now);
+  renderStreak(key);
+  if(log[k][key] && done === 5){
+    banner(`MasyaAllah! 5/5 salat hari ini selesai. Streak kamu: ${cur} hari!`, true);
+  }
+}
+
+let bannerTimer;
+function banner(msg,good=false){
+  const b = $('status-banner'); b.textContent = msg; b.className = good ? 'good' : '';
+  clearTimeout(bannerTimer); bannerTimer = setTimeout(()=>b.className='hidden', good ? 8000 : 4000);
+}
+
+const LIST_UNIT = {'doa-salat':'doa','doa-harian':'doa','hadist':'hadist'};
+const matchText = d => `${d.title} ${d.arti} ${d.latin||''} ${d.riwayat||''} ${d.penjelasan||''}`.toLowerCase();
+let activeDetailHadist = null;
+function showDetail(kind, item){
+  const prefix = kind === 'hadist' ? 'hadist' : 'doa';
+  ['title','arabic','latin','arti','penjelasan','riwayat'].forEach(k=>{ const el = $(`detail-${prefix}-${k}`); if(el) el.textContent = item[k] || ''; });
+  if(prefix === 'hadist'){
+    activeDetailHadist = item.cacheKey ? item : null;
+    const bt = $('detail-hadist-bar-title'); if(bt) bt.textContent = item.title || 'Detail Hadist';
+    const ph = $('detail-hadist-penjelasan-head'); if(ph) ph.classList.toggle('hidden', !item.penjelasan);
+    const saveBtn = $('hadist-save-toggle-btn');
+    if(saveBtn){
+      if(item.cacheKey){
+        saveBtn.classList.remove('hidden');
+        updateHadistSaveBtn();
+      }else{
+        saveBtn.classList.add('hidden');
+      }
+    }
+  }
+  nav.open(prefix === 'hadist' ? 'tab-hadist-detail' : 'tab-doa-detail');
+}
+function renderList(kind, data, query=''){
+  const q = query.trim().toLowerCase();
+  const found = q ? data.filter(d=>matchText(d).includes(q)) : data;
+  const badge = $(`${kind}-count-badge`); if(badge) badge.textContent = `${found.length} ${LIST_UNIT[kind]||'item'}`;
+  const list = $(`${kind}-list`); if(!list) return;
+  const frag = document.createDocumentFragment();
+  if(!found.length){
+    const empty = document.createElement('div'); empty.className='muted center'; empty.style.padding='16px'; empty.textContent='Tidak ditemukan.';
+    frag.appendChild(empty);
+  }else{
+    found.forEach(item=>{
+      const btn = document.createElement('button'); btn.type='button'; btn.className='item';
+      const left = document.createElement('span'); left.textContent = item.title;
+      if(item.riwayat){ const sm = document.createElement('small'); sm.textContent = item.riwayat; left.appendChild(sm); }
+      const arrow = document.createElement('span'); arrow.className='arrow'; arrow.textContent='›';
+      btn.append(left, arrow); btn.onclick = ()=>showDetail(kind, item); frag.appendChild(btn);
+    });
+  }
+  list.replaceChildren(frag);
+}
+function debounce(fn, ms=120){ let t; return function(...a){ clearTimeout(t); t = setTimeout(()=>fn.apply(this,a), ms); }; }
+
+/* Audio fixed: no unlock race, accurate test fallback, reliable Blob storage */
+const player = new Audio();
+player.preload = 'metadata';
+let audioCtx = null, customUrl = null, customName = '', playId = 0, oscillators = [], toneTimer;
+let activeAzanKey = null, testMode = false;
+const stopVisible = v=>$('stop-sound-btn').classList.toggle('hidden', !v);
+const testStopVisible = v=>$('test-stop-btn')?.classList.toggle('hidden', !v);
+const azanOptions = ()=>{ const k = Object.keys(AZAN_LABELS); if(customUrl) k.push('custom'); return k; };
+const azanMeta = key => key==='custom' ? {name:'Audio File HP',desc:customName||'File dari HP'} : (AZAN_LABELS[key]||AZAN_LABELS.tone);
+const selectedPreset = ()=>{ const k = store.get('prayer_azan_preset')||'tone'; return k==='custom' ? (customUrl?'custom':'tone') : (AZAN_LABELS[k]?k:'tone'); };
+
+function playbackEnded(customMsg){
+  clearTimeout(toneTimer); stopVisible(false); testStopVisible(false);
+  if(testMode){ testMode = false; const info = $('test-azan-info'); if(info) info.textContent = customMsg || 'Tes selesai.'; }
+  activeAzanKey = null; renderAzanList();
+}
+player.onended = ()=>playbackEnded();
+player.onerror = ()=>{
+  if(!activeAzanKey || activeAzanKey==='tone') return;
+  const wasTest = testMode;
+  banner('File audio gagal dimuat. Memutar nada bawaan.');
+  fallbackToTone(wasTest, 'File audio tidak tersedia — memutar nada bawaan.');
+};
+function renderAzanList(){
+  const wrap = $('azan-list'); if(!wrap) return;
+  const frag = document.createDocumentFragment(), selected = selectedPreset();
+  azanOptions().forEach(key=>{
+    const meta = azanMeta(key), isActive = activeAzanKey===key;
+    const row = document.createElement('button'); row.type='button'; row.className='azan-row'+(isActive?' active':'');
+    row.setAttribute('aria-pressed', isActive?'true':'false');
+    const ico = document.createElement('div'); ico.className='azan-play'; ico.textContent = isActive?'■':'▶';
+    const info = document.createElement('div'); info.className='azan-info';
+    const b = document.createElement('b'); b.textContent = meta.name;
+    const sm = document.createElement('small'); sm.textContent = meta.desc + (key===selected?' • dipilih':'');
+    info.append(b, sm); row.append(ico, info);
+    row.onclick = ()=>{
+      if(activeAzanKey===key){ stopAudio(); banner('Audio dihentikan.'); return; }
+      store.set('prayer_azan_preset', key); playSound(key); banner(`Memutar: ${meta.name}`);
+    };
+    frag.appendChild(row);
+  });
+  wrap.replaceChildren(frag);
+}
+function getCtx(){
+  if(!audioCtx){ const Ctx = window.AudioContext || window.webkitAudioContext; if(!Ctx) throw new Error('no-webaudio'); audioCtx = new Ctx(); }
+  if(audioCtx.state==='suspended') audioCtx.resume().catch(()=>{});
+  return audioCtx;
+}
+function stopAudio(){
+  playId++; player.pause(); try{ player.currentTime = 0; }catch(e){}
+  clearTimeout(toneTimer); oscillators.forEach(o=>{ try{ o.stop(); }catch(e){} }); oscillators = [];
+  testMode = false; stopVisible(false); testStopVisible(false); activeAzanKey = null; renderAzanList();
+}
+function fallbackToTone(isTest, infoMsg){
+  clearTimeout(toneTimer); oscillators.forEach(o=>{ try{ o.stop(); }catch(e){} }); oscillators = [];
+  testMode = isTest; activeAzanKey = 'tone';
+  if(isTest){ testStopVisible(true); const info = $('test-azan-info'); if(info && infoMsg) info.textContent = infoMsg; }
+  playTone();
+}
+function playTone(){
+  try{
+    const ctx = getCtx(), now = ctx.currentTime;
+    [523.25,659.25,783.99].forEach((f,i)=>{
+      const o = ctx.createOscillator(), g = ctx.createGain(), s = now + i*0.24;
+      o.frequency.value = f; g.gain.setValueAtTime(0.001,s);
+      g.gain.exponentialRampToValueAtTime(0.18,s+0.04); g.gain.exponentialRampToValueAtTime(0.001,s+0.55);
+      o.connect(g); g.connect(ctx.destination); o.start(s); o.stop(s+0.6); oscillators.push(o);
+    });
+    if(!activeAzanKey) activeAzanKey = 'tone';
+    renderAzanList(); stopVisible(true); if(testMode) testStopVisible(true);
+    clearTimeout(toneTimer); toneTimer = setTimeout(()=>{ oscillators = []; playbackEnded(); }, 1350);
+  }catch(e){ playbackEnded('Perangkat tidak mendukung pemutaran nada.'); }
+}
+function playSound(presetKey, isTest=false){
+  stopAudio(); testMode = isTest;
+  let key = presetKey || selectedPreset();
+  const src = key==='custom' ? customUrl : AZAN[key];
+  if(key!=='tone' && !src) key = 'tone';
+  activeAzanKey = key;
+  if(isTest) testStopVisible(true);
+  if(key==='tone') return playTone();
+  const id = playId;
+  player.src = src; try{ player.currentTime = 0; }catch(e){}
+  renderAzanList(); stopVisible(true);
+  const p = player.play();
+  if(p && p.catch){
+    p.catch(err=>{
+      if(id !== playId || err.name==='AbortError') return;
+      if(err.name==='NotAllowedError'){ playbackEnded('Suara diblokir browser.'); banner('Suara diblokir. Ketuk layar sekali lalu coba lagi.'); return; }
+      banner('Audio azan gagal dimuat. Beralih ke nada bawaan.');
+      fallbackToTone(isTest, 'File audio tidak tersedia — memutar nada bawaan.');
+    });
+  }
+}
+
+function audioDB(mode, action){
+  return new Promise((resolve,reject)=>{
+    if(!window.indexedDB) return reject(new Error('no-idb'));
+    const open = indexedDB.open('jadwal-salat',1);
+    open.onupgradeneeded = ()=>{ if(!open.result.objectStoreNames.contains('audio')) open.result.createObjectStore('audio'); };
+    open.onerror = ()=>reject(open.error);
+    open.onsuccess = ()=>{
+      const db = open.result, tx = db.transaction('audio',mode), req = action(tx.objectStore('audio'));
+      tx.oncomplete = ()=>{ db.close(); resolve(req.result); };
+      tx.onerror = tx.onabort = ()=>{ db.close(); reject(tx.error); };
+    };
+  });
+}
+function setCustom(blob, name){
+  stopAudio(); if(customUrl) URL.revokeObjectURL(customUrl);
+  customUrl = blob ? URL.createObjectURL(blob) : null;
+  customName = blob ? (name || 'Audio kustom') : '';
+  $('custom-audio-name').textContent = blob ? customName : 'Belum ada file';
+  $('reset-audio-btn').classList.toggle('hidden', !blob);
+  if(!blob && store.get('prayer_azan_preset')==='custom') store.set('prayer_azan_preset','tone');
+  renderAzanList();
+}
+
+function renderCities(query=''){
+  const q = query.trim().toLowerCase(), list = $('city-list'), res = $('city-result');
+  const filtered = CITIES.filter(c=>c[0].toLowerCase().includes(q));
+  function buildRow([name,lat,lng]){
+    const btn = document.createElement('button'); btn.type='button'; btn.className='item';
+    const span = document.createElement('span'); span.textContent = name;
+    const sm = document.createElement('small'); sm.textContent = `${lat.toFixed(3)}, ${lng.toFixed(3)}`; span.appendChild(sm);
+    const arrow = document.createElement('span'); arrow.className='arrow'; arrow.textContent='›';
+    btn.append(span, arrow); btn.onclick = ()=>setPlace(name,lat,lng); return btn;
+  }
+  if(res){
+    const frag = document.createDocumentFragment();
+    if(q && !filtered.length){ const e = document.createElement('div'); e.className='muted'; e.style.padding='6px 2px'; e.textContent='Kota tidak ada di daftar. Pakai GPS atau isi koordinat manual.'; frag.appendChild(e); }
+    if(q) filtered.forEach(c=>frag.appendChild(buildRow(c)));
+    res.replaceChildren(frag);
+  }
+  if(list){ const frag = document.createDocumentFragment(); CITIES.forEach(c=>frag.appendChild(buildRow(c))); list.replaceChildren(frag); }
+}
+function setPlace(name,lat,lng){
+  place = {lat,lng,name}; store.set('prayer_place', JSON.stringify(place));
+  _cache.key = ''; listKey = ''; applyPlace(); tick(); scheduleNativeNotifications();
+  banner(`Lokasi diubah ke ${name}`, true);
+  if(currentPanelId==='tab-lokasi') nav.back('tab-setelan');
+}
+
+/* Kompas dengan fallback otomatis + pause saat keluar tab */
+function initCompass(){
+  const btn = $('enable-compass-btn'), status = $('qibla-status');
+  const ring = $('compass-ring'), pointer = $('device-pointer');
+  let rotation = null, gotData = false, watchdog, fallbackTimer, listening = null, wanted = false;
+  let pendingHeading = null, rafPending = false, lastH = -1;
+  const short = d=>((d+540)%360+360)%360-180;
+  function applyHeading(){
+    rafPending = false; if(pendingHeading===null) return;
+    const h = pendingHeading; pendingHeading = null;
+    if(lastH>=0 && Math.abs(short(h-lastH))<0.5) return;
+    lastH = h; rotation = rotation===null ? -h : rotation + short(-h-rotation)*0.25;
+    $('compass-dial').style.transform = `rotate(${rotation.toFixed(2)}deg)`;
+    const diff = short(QIBLA-h), abs = Math.abs(Math.round(diff)), ok = abs<=5;
+    ring.classList.toggle('border-emerald-500', ok); pointer.classList.toggle('border-b-emerald-600', ok);
+    status.textContent = ok ? `Tepat mengarah ke Kiblat! (${Math.round(h)}°)` : `Arah HP: ${Math.round(h)}° • Putar ${abs}° ke ${diff>0?'kanan':'kiri'}.`;
+  }
+  function onOrient(e){
+    let h = null;
+    if(typeof e.webkitCompassHeading==='number') h = e.webkitCompassHeading;
+    else if(typeof e.alpha==='number' && (e.absolute || e.type==='deviceorientationabsolute' || listening==='deviceorientation')){
+      h = 360 - e.alpha + ((screen.orientation && screen.orientation.angle)||0);
+    }
+    if(h===null || Number.isNaN(h)) return;
+    h = (h%360+360)%360;
+    if(!gotData){ gotData = true; btn.textContent = 'Kompas Aktif'; clearTimeout(fallbackTimer); clearTimeout(watchdog); }
+    pendingHeading = h;
+    if(!rafPending){ rafPending = true; requestAnimationFrame(applyHeading); }
+  }
+  function stop(){
+    if(listening){ window.removeEventListener(listening, onOrient, true); listening = null; }
+    clearTimeout(watchdog); clearTimeout(fallbackTimer);
+  }
+  function start(){
+    stop(); gotData = false;
+    const primary = 'ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation';
+    window.addEventListener(primary, onOrient, true); listening = primary;
+    btn.textContent = 'Mencari sensor...'; status.textContent = 'Gerakkan HP perlahan membentuk angka 8.';
+    if(primary==='deviceorientationabsolute'){
+      fallbackTimer = setTimeout(()=>{
+        if(gotData) return;
+        stop(); window.addEventListener('deviceorientation', onOrient, true); listening = 'deviceorientation';
+      }, 1500);
+    }
+    watchdog = setTimeout(()=>{
+      if(gotData) return;
+      btn.textContent = 'Coba Lagi'; status.textContent = 'Sensor kompas tidak mengirim data arah utara.';
+    }, 3500);
+  }
+  btn.onclick = async ()=>{
+    if(!window.DeviceOrientationEvent){ status.textContent = 'Perangkat ini tidak mendukung sensor kompas.'; return; }
+    if(typeof DeviceOrientationEvent.requestPermission==='function'){
+      try{ if(await DeviceOrientationEvent.requestPermission()!=='granted'){ status.textContent = 'Izin sensor kompas ditolak.'; return; } }
+      catch(e){ status.textContent = 'Gagal mengakses sensor kompas.'; return; }
+    }
+    wanted = true; start();
+  };
+  return { pause:stop, resume:()=>{ if(wanted) start(); } };
+}
+
+/* ===== BERITA ISLAM TERKINI (Home) ===== */
+let newsItems = ISLAMIC_NEWS_DEFAULT.slice();
+const safeUrl = u => {
+  try{ const parsed = new URL(u); return (parsed.protocol === 'https:' || parsed.protocol === 'http:') ? parsed.href : ''; }
+  catch(e){ return ''; }
+};
+const stripTags = s => String(s||'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim();
+function openNewsDetail(item){
+  $('detail-news-tag').textContent = item.tag || 'Berita Islam';
+  $('detail-news-date').textContent = item.date || '';
+  $('detail-news-title').textContent = item.title || '';
+  $('detail-news-source').textContent = item.source ? `Sumber: ${item.source}` : '';
+  $('detail-news-summary').textContent = item.summary || '';
+  const link = $('detail-news-link'), href = safeUrl(item.url);
+  if(href){ link.href = href; link.classList.remove('hidden'); }
+  else{ link.removeAttribute('href'); link.classList.add('hidden'); }
+  nav.open('tab-berita-detail');
+}
+function renderNews(){
+  const wrap = $('news-list'); if(!wrap) return;
+  const frag = document.createDocumentFragment();
+  newsItems.forEach(item=>{
+    const card = document.createElement('button'); card.type='button'; card.className='news-card';
+    const body = document.createElement('div'); body.className='news-body';
+    const meta = document.createElement('div'); meta.className='news-meta';
+    const tag = document.createElement('span'); tag.className='news-tag'; tag.textContent = item.tag || 'Islam';
+    const tm = document.createElement('span'); tm.className='news-time'; tm.textContent = item.date || '';
+    meta.append(tag, tm);
+    const title = document.createElement('b'); title.className='news-title'; title.textContent = item.title;
+    const exc = document.createElement('p'); exc.className='news-excerpt'; exc.textContent = item.summary;
+    const src = document.createElement('div'); src.className='news-src'; src.textContent = `${item.source} ›`;
+    body.append(meta, title, exc, src);
+    card.appendChild(body);
+    card.onclick = ()=>openNewsDetail(item);
+    frag.appendChild(card);
+  });
+  wrap.replaceChildren(frag);
+}
+async function refreshIslamicNews(manual=false){
+  const status = $('news-status'), btn = $('refresh-news-btn');
+  if(btn) btn.disabled = true;
+  if(manual && status) status.textContent = 'Memuat berita terbaru...';
+  try{
+    const rss = encodeURIComponent('https://www.republika.co.id/rss/dunia-islam');
+    const res = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${rss}`, {cache:'no-store'});
+    if(!res.ok) throw new Error('http');
+    const data = await res.json();
+    const fetched = Array.isArray(data?.items) ? data.items.slice(0, 6).map(it=>({
+      tag:'Dunia Islam',
+      title:stripTags(it.title),
+      summary:stripTags(it.description || it.content || 'Ketuk untuk membaca selengkapnya di sumber asli.'),
+      source:'Republika',
+      date:it.pubDate ? new Date(it.pubDate).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}) : 'Terbaru',
+      url:safeUrl(it.link)
+    })).filter(it=>it.title) : [];
+    if(fetched.length){
+      newsItems = fetched;
+      store.set('islamic_news_cache', JSON.stringify({at:Date.now(), items:fetched}));
+      renderNews();
+      if(status) status.textContent = 'Berita terbaru berhasil dimuat dari Republika.';
+      if(manual) banner('Berita Islam berhasil diperbarui.', true);
+    }else throw new Error('empty');
+  }catch(e){
+    if(status) status.textContent = 'Menampilkan berita Islam populer tersimpan (offline/arsip terbaru).';
+    if(manual) banner('Tidak dapat terhubung ke feed berita. Menampilkan berita tersimpan.');
+  }finally{
+    if(btn) btn.disabled = false;
+  }
+}
+
+/* ===== HADIST ONLINE SERVER (api.myquran.com) + INDEXEDDB OFFLINE ===== */
+const hadistDB = (()=>{
+  let dbPromise = null;
+  function open(){
+    if(dbPromise) return dbPromise;
+    dbPromise = new Promise((res, rej)=>{
+      if(!window.indexedDB){ rej(new Error('no-idb')); return; }
+      const req = indexedDB.open('jadwal_salat_hadist_v1', 1);
+      req.onupgradeneeded = e => {
+        const db = e.target.result;
+        if(!db.objectStoreNames.contains('hadist')) db.createObjectStore('hadist', { keyPath:'cacheKey' });
+      };
+      req.onsuccess = ()=>res(req.result);
+      req.onerror = ()=>rej(req.error);
+    });
+    return dbPromise;
+  }
+  async function run(mode, fn){
+    const db = await open();
+    return new Promise((res, rej)=>{
+      const tx = db.transaction('hadist', mode);
+      const req = fn(tx.objectStore('hadist'));
+      req.onsuccess = ()=>res(req.result);
+      req.onerror = ()=>rej(req.error);
+    });
+  }
+  return {
+    get: key => run('readonly', s=>s.get(key)).catch(()=>null),
+    put: item => run('readwrite', s=>s.put(item)).then(()=>true).catch(()=>false),
+    del: key => run('readwrite', s=>s.delete(key)).then(()=>true).catch(()=>false),
+    all: () => run('readonly', s=>s.getAll()).catch(()=>[]),
+    clear: () => run('readwrite', s=>s.clear()).then(()=>true).catch(()=>false)
+  };
+})();
+
+let hadistMode = 'pilihan';
+let currentHadistBook = 'arbain';
+let onlineHadistCache = {};
+let savedHadistList = [];
+let savedHadistKeys = new Set();
+let hadistBatchBusy = false;
+
+function updateHadistSaveBtn(){
+  const btn = $('hadist-save-toggle-btn');
+  if(!btn || !activeDetailHadist) return;
+  const saved = savedHadistKeys.has(activeDetailHadist.cacheKey);
+  btn.textContent = saved ? '✓ Tersimpan' : 'Simpan';
+  btn.classList.toggle('active', saved);
+}
+
+async function initHadistOffline(){
+  savedHadistList = await hadistDB.all();
+  if(!Array.isArray(savedHadistList)) savedHadistList = [];
+  savedHadistKeys = new Set(savedHadistList.map(x=>x.cacheKey));
+  renderSavedHadist($('hadist-saved-search')?.value||'');
+  updateOfflineStorageInfo();
+}
+
+function populateHadistBooks(){
+  const sel = $('hadist-book-select'); if(!sel) return;
+  const frag = document.createDocumentFragment();
+  HADIST_BOOKS.forEach(b=>{
+    const opt = document.createElement('option');
+    opt.value = b.slug;
+    opt.textContent = `${b.name} (${b.total} hadist)`;
+    frag.appendChild(opt);
+  });
+  sel.replaceChildren(frag);
+  sel.value = currentHadistBook;
+  $('hadist-save-arbain-btn')?.classList.toggle('hidden', currentHadistBook !== 'arbain');
+}
+
+function normalizeHadistItem(book, no, raw){
+  const cacheKey = `${book.slug}:${no}`;
+  let title = `${book.name} No. ${no}`;
+  let arabic = '', arti = '', riwayat = `HR. ${book.name} No. ${no}`;
+  if(book.type === 'arbain'){
+    title = raw.judul ? `${no}. ${raw.judul}` : `Arbain Nawawi No. ${no}`;
+    arabic = raw.arab || '';
+    arti = raw.indo || '';
+    riwayat = `Arbain Nawawi No. ${no}`;
+  }else if(book.type === 'bm'){
+    arabic = raw.ar || '';
+    arti = String(raw.id || '').replace(/\r/g,'').trim();
+    riwayat = `Bulughul Maram No. ${no}`;
+  }else{
+    arabic = raw.arab || '';
+    arti = String(raw.id || '').trim();
+  }
+  return { cacheKey, bookSlug:book.slug, bookName:book.name, no:Number(no), title, arabic, arti, riwayat, penjelasan:'' };
+}
+
+async function fetchSingleHadist(slug, no){
+  const book = HADIST_BOOKS.find(b=>b.slug===slug);
+  if(!book) throw new Error('book');
+  const cacheKey = `${slug}:${no}`;
+  const stored = await hadistDB.get(cacheKey);
+  if(stored?.arti) return stored;
+  const res = await fetch(`https://api.myquran.com/v2/hadits/${slug}/${no}`);
+  if(!res.ok) throw new Error('http');
+  const json = await res.json();
+  if(!json?.data) throw new Error('empty');
+  return normalizeHadistItem(book, no, json.data);
+}
+
+function renderHadistItems(containerId, items, showDel=false){
+  const wrap = $(containerId); if(!wrap) return;
+  const frag = document.createDocumentFragment();
+  if(!items.length){
+    const empty = document.createElement('div'); empty.className='muted center'; empty.style.padding='16px';
+    empty.textContent = containerId==='hadist-saved-list' ? 'Belum ada hadist tersimpan offline.' : 'Tidak ada hadist untuk ditampilkan.';
+    frag.appendChild(empty);
+  }else{
+    items.forEach(item=>{
+      const row = document.createElement('div'); row.className='surah-row-wrap';
+      const btn = document.createElement('button'); btn.type='button'; btn.className='item'; btn.style.marginBottom='0'; btn.style.flex='1';
+      const left = document.createElement('span');
+      const titleEl = document.createElement('b'); titleEl.style.fontWeight='600'; titleEl.textContent = item.title;
+      const sm = document.createElement('small');
+      const preview = String(item.arti||'').slice(0, 72) + (String(item.arti||'').length > 72 ? '…' : '');
+      sm.textContent = `${item.riwayat}${savedHadistKeys.has(item.cacheKey)?' • ✓ Offline':''}${preview ? ' — ' + preview : ''}`;
+      left.append(titleEl, sm);
+      const arrow = document.createElement('span'); arrow.className='arrow'; arrow.textContent='›';
+      btn.append(left, arrow);
+      btn.onclick = ()=>showDetail('hadist', item);
+      row.appendChild(btn);
+      if(showDel){
+        const del = document.createElement('button'); del.type='button'; del.className='surah-pin-btn'; del.title='Hapus'; del.textContent='×';
+        del.onclick = async e=>{
+          e.stopPropagation();
+          await hadistDB.del(item.cacheKey);
+          savedHadistKeys.delete(item.cacheKey);
+          savedHadistList = savedHadistList.filter(x=>x.cacheKey!==item.cacheKey);
+          renderSavedHadist($('hadist-saved-search')?.value||'');
+          renderOnlineHadist($('hadist-online-search')?.value||'');
+          updateOfflineStorageInfo();
+        };
+        row.appendChild(del);
+      }
+      frag.appendChild(row);
+    });
+  }
+  wrap.replaceChildren(frag);
+}
+
+function renderOnlineHadist(query=''){
+  const list = onlineHadistCache[currentHadistBook] || [];
+  const q = query.trim().toLowerCase();
+  const filtered = q ? list.filter(h=>`${h.no} ${h.title} ${h.arti} ${h.arabic}`.toLowerCase().includes(q)) : list;
+  renderHadistItems('hadist-online-list', filtered, false);
+  if(hadistMode === 'online'){
+    const badge = $('hadist-count-badge'); if(badge) badge.textContent = `${list.length} dimuat`;
+  }
+}
+
+function renderSavedHadist(query=''){
+  const q = query.trim().toLowerCase();
+  const filtered = q ? savedHadistList.filter(h=>`${h.no} ${h.title} ${h.arti} ${h.bookName}`.toLowerCase().includes(q)) : savedHadistList;
+  renderHadistItems('hadist-saved-list', filtered, true);
+  if(hadistMode === 'saved'){
+    const badge = $('hadist-count-badge'); if(badge) badge.textContent = `${savedHadistList.length} tersimpan`;
+  }
+}
+
+async function loadMoreOnlineHadist(count=10){
+  if(hadistBatchBusy) return;
+  const book = HADIST_BOOKS.find(b=>b.slug===currentHadistBook);
+  if(!book) return;
+  const list = onlineHadistCache[book.slug] || (onlineHadistCache[book.slug] = []);
+  const start = list.length ? Math.max(...list.map(x=>x.no)) + 1 : 1;
+  if(start > book.total){ banner(`Semua hadist ${book.name} sudah dimuat.`); return; }
+  const end = Math.min(book.total, start + count - 1);
+  hadistBatchBusy = true;
+  const status = $('hadist-online-status');
+  const btn = $('hadist-load-more-btn');
+  if(btn){ btn.disabled = true; btn.textContent = 'Memuat hadist…'; }
+  if(status) status.textContent = `Mengambil ${book.name} no. ${start}–${end}…`;
+  const nums = [];
+  for(let n=start; n<=end; n++) nums.push(n);
+  let loaded = 0;
+  try{
+    const results = await Promise.all(nums.map(n=>fetchSingleHadist(book.slug, n).catch(()=>null)));
+    results.forEach(item=>{
+      if(item && !list.some(x=>x.no===item.no)){
+        list.push(item);
+        loaded++;
+      }
+    });
+    list.sort((a,b)=>a.no-b.no);
+    renderOnlineHadist($('hadist-online-search')?.value||'');
+    if(status) status.textContent = loaded
+      ? `${book.name}: ${list.length} / ${book.total} hadist dimuat. Ketuk hadist lalu "Simpan" untuk offline.`
+      : 'Gagal memuat dari server. Periksa koneksi internet kamu.';
+  }finally{
+    hadistBatchBusy = false;
+    if(btn){ btn.disabled = false; btn.textContent = 'Muat 10 Hadist Berikutnya'; }
+  }
+}
+
+async function saveAllArbainOffline(){
+  if(hadistBatchBusy) return;
+  hadistBatchBusy = true;
+  const btn = $('hadist-save-arbain-btn');
+  const pWrap = $('hadist-progress-wrap');
+  const pFill = $('hadist-progress-fill');
+  const status = $('hadist-online-status');
+  if(btn) btn.disabled = true;
+  if(pWrap) pWrap.classList.remove('hidden');
+  let done = 0, idx = 1;
+  const workers = Array.from({length:4}, async ()=>{
+    while(idx <= 42){
+      const n = idx++;
+      try{
+        const item = await fetchSingleHadist('arbain', n);
+        if(await hadistDB.put(item)){
+          savedHadistKeys.add(item.cacheKey);
+          if(!savedHadistList.some(x=>x.cacheKey===item.cacheKey)) savedHadistList.push(item);
+          done++;
+        }
+      }catch(e){}
+      if(pFill) pFill.style.width = `${Math.round((done/42)*100)}%`;
+      if(status) status.textContent = `Menyimpan Arbain Nawawi… ${done}/42`;
+    }
+  });
+  await Promise.all(workers);
+  hadistBatchBusy = false;
+  if(btn) btn.disabled = false;
+  if(pWrap) pWrap.classList.add('hidden');
+  savedHadistList.sort((a,b)=>a.bookName.localeCompare(b.bookName)||a.no-b.no);
+  renderSavedHadist($('hadist-saved-search')?.value||'');
+  renderOnlineHadist($('hadist-online-search')?.value||'');
+  updateOfflineStorageInfo();
+  banner(`${done}/42 Hadist Arbain Nawawi tersimpan offline!`, done > 0);
+}
+
+function setHadistMode(mode){
+  hadistMode = mode;
+  ['pilihan','online','saved'].forEach(m=>{
+    $(`hmode-${m}`)?.classList.toggle('on', m===mode);
+    $(`hadist-pane-${m}`)?.classList.toggle('hidden', m!==mode);
+  });
+  if(mode==='pilihan'){
+    const q = $('hadist-search')?.value||'';
+    renderList('hadist', HADIST, q);
+  }else if(mode==='online'){
+    renderOnlineHadist($('hadist-online-search')?.value||'');
+    if(!(onlineHadistCache[currentHadistBook]||[]).length) loadMoreOnlineHadist(5);
+  }else{
+    renderSavedHadist($('hadist-saved-search')?.value||'');
+  }
+}
+
+/* ===== AL-QUR'AN (114 Surah Lengkap + Pin + Terakhir Dibaca + IndexedDB Offline + Multi-API) ===== */
+let surahList = BUILTIN_SURAHS.slice();
+let currentSurahNomor = null;
+const offlineSurahSet = new Set(Object.keys(BUILTIN_AYAT).map(Number));
+let pinnedSurahs = [];
+let lastRead = null;
+let quranDownloading = false;
+let quranCancelDownload = false;
+let pendingScrollAyat = null;
+
+const quranDB = (()=>{
+  let dbPromise = null;
+  function open(){
+    if(dbPromise) return dbPromise;
+    dbPromise = new Promise((res, rej)=>{
+      if(!window.indexedDB){ rej(new Error('no-idb')); return; }
+      const req = indexedDB.open('jadwal_salat_quran_v1', 1);
+      req.onupgradeneeded = e => {
+        const db = e.target.result;
+        if(!db.objectStoreNames.contains('surah')) db.createObjectStore('surah', { keyPath:'nomor' });
+      };
+      req.onsuccess = ()=>res(req.result);
+      req.onerror = ()=>rej(req.error);
+    });
+    return dbPromise;
+  }
+  async function run(mode, fn){
+    const db = await open();
+    return new Promise((res, rej)=>{
+      const tx = db.transaction('surah', mode);
+      const req = fn(tx.objectStore('surah'));
+      req.onsuccess = ()=>res(req.result);
+      req.onerror = ()=>rej(req.error);
+    });
+  }
+  return {
+    get: nomor => run('readonly', s=>s.get(Number(nomor))).catch(()=>null),
+    put: data => run('readwrite', s=>s.put(data)).then(()=>true).catch(()=>false),
+    keys: () => run('readonly', s=>s.getAllKeys()).catch(()=>[]),
+    clear: () => run('readwrite', s=>s.clear()).then(()=>true).catch(()=>false)
+  };
+})();
+
+const quranAudio = new Audio();
+quranAudio.preload = 'none';
+let quranPlaying = false;
+function stopQuranAudio(){
+  quranAudio.pause(); try{ quranAudio.currentTime = 0; }catch(e){}
+  quranPlaying = false;
+  const btn = $('quran-audio-btn'); if(btn) btn.textContent = '▶ Putar';
+}
+quranAudio.onended = ()=>stopQuranAudio();
+quranAudio.onerror = ()=>{ stopQuranAudio(); banner('Murottal tidak dapat diputar saat ini.'); };
+
+function updateQuranOfflineUI(){
+  const info = $('quran-offline-info');
+  const btn = $('download-quran-btn');
+  const count = offlineSurahSet.size;
+  if(info && !quranDownloading){
+    info.textContent = count >= 114
+      ? 'Semua 114 surah siap dibaca offline'
+      : `${count} / 114 surah tersimpan offline`;
+  }
+  if(btn && !quranDownloading){
+    if(count >= 114){
+      btn.textContent = '✓ Lengkap Offline';
+      btn.disabled = true;
+    }else{
+      btn.textContent = 'Simpan 114 Surah';
+      btn.disabled = false;
+    }
+  }
+}
+
+function loadQuranBookmarks(){
+  try{
+    const p = JSON.parse(store.get('quran_pinned_surahs')||'[]');
+    pinnedSurahs = Array.isArray(p) ? p.map(Number).filter(n=>n>=1&&n<=114) : [];
+  }catch(e){ pinnedSurahs = []; }
+  try{
+    const lr = JSON.parse(store.get('quran_last_read')||'null');
+    lastRead = (lr && lr.nomor >= 1 && lr.nomor <= 114) ? lr : null;
+  }catch(e){ lastRead = null; }
+}
+function saveLastRead(nomor, namaLatin, ayat, totalAyat){
+  lastRead = { nomor:Number(nomor), namaLatin:namaLatin||`Surah ${nomor}`, ayat:Number(ayat)||1, totalAyat:Number(totalAyat)||0, at:Date.now() };
+  store.set('quran_last_read', JSON.stringify(lastRead));
+  renderLastReadCard();
+}
+function renderLastReadCard(){
+  const wrap = $('quran-last-read-wrap');
+  if(!wrap) return;
+  if(!lastRead){ wrap.classList.add('hidden'); return; }
+  wrap.classList.remove('hidden');
+  $('lr-title').textContent = `${lastRead.nomor}. ${lastRead.namaLatin}`;
+  $('lr-sub').textContent = `Ayat ${lastRead.ayat}${lastRead.totalAyat ? ' dari ' + lastRead.totalAyat : ''} • Ketuk untuk melanjutkan`;
+}
+function togglePinSurah(nomor){
+  const n = Number(nomor);
+  const idx = pinnedSurahs.indexOf(n);
+  if(idx >= 0){ pinnedSurahs.splice(idx, 1); banner('Pin surah dilepas.'); }
+  else{ pinnedSurahs.unshift(n); banner('Surah disematkan di atas.', true); }
+  store.set('quran_pinned_surahs', JSON.stringify(pinnedSurahs));
+  renderPinnedSurahs();
+  renderSurahs($('surah-search')?.value||'');
+  syncDetailPinBtn();
+}
+function syncDetailPinBtn(){
+  const btn = $('detail-surah-pin-btn');
+  if(!btn) return;
+  const pinned = currentSurahNomor && pinnedSurahs.includes(currentSurahNomor);
+  btn.textContent = pinned ? '★' : '☆';
+  btn.classList.toggle('active', !!pinned);
+}
+function renderPinnedSurahs(){
+  const sec = $('quran-pinned-section'), list = $('quran-pinned-list');
+  if(!sec || !list) return;
+  if(!pinnedSurahs.length){ sec.classList.add('hidden'); return; }
+  sec.classList.remove('hidden');
+  const frag = document.createDocumentFragment();
+  pinnedSurahs.forEach(n=>{
+    const s = surahList.find(x=>x.nomor===n);
+    if(!s) return;
+    const chip = document.createElement('button'); chip.type='button'; chip.className='pin-chip';
+    chip.textContent = `★ ${s.nomor}. ${s.namaLatin}`;
+    chip.onclick = ()=>openSurah(s.nomor, s);
+    frag.appendChild(chip);
+  });
+  list.replaceChildren(frag);
+}
+
+function renderSurahs(query=''){
+  const q = query.trim().toLowerCase();
+  const found = q ? surahList.filter(s => `${s.nomor} ${s.namaLatin} ${s.arti} ${s.tempatTurun}`.toLowerCase().includes(q)) : surahList;
+  const badge = $('surah-count-badge'); if(badge) badge.textContent = `${found.length} surah`;
+  const wrap = $('surah-list'); if(!wrap) return;
+  const frag = document.createDocumentFragment();
+  if(!found.length){
+    const empty = document.createElement('div'); empty.className='muted center'; empty.style.padding='16px'; empty.textContent='Surah tidak ditemukan.';
+    frag.appendChild(empty);
+  }else{
+    found.forEach(s=>{
+      const outer = document.createElement('div'); outer.className='surah-row-wrap';
+      const row = document.createElement('button'); row.type='button'; row.className='surah-row';
+      const num = document.createElement('div'); num.className='surah-num'; num.textContent = s.nomor;
+      const info = document.createElement('div'); info.className='surah-info';
+      const b = document.createElement('b'); b.textContent = s.namaLatin;
+      if(offlineSurahSet.has(s.nomor)){
+        const off = document.createElement('span'); off.className='surah-off'; off.title='Tersimpan offline'; off.textContent='✓';
+        b.appendChild(off);
+      }
+      const sm = document.createElement('small'); sm.textContent = `${s.arti} • ${s.jumlahAyat} ayat • ${s.tempatTurun}`;
+      info.append(b, sm);
+      const arab = document.createElement('div'); arab.className='surah-arab'; arab.textContent = s.nama;
+      row.append(num, info, arab);
+      row.onclick = ()=>openSurah(s.nomor, s);
+      const pinBtn = document.createElement('button'); pinBtn.type='button';
+      const isPinned = pinnedSurahs.includes(s.nomor);
+      pinBtn.className = `surah-pin-btn${isPinned?' pinned':''}`;
+      pinBtn.title = isPinned ? 'Lepas pin' : 'Sematkan surah';
+      pinBtn.textContent = isPinned ? '★' : '☆';
+      pinBtn.onclick = e=>{ e.stopPropagation(); togglePinSurah(s.nomor); };
+      outer.append(row, pinBtn);
+      frag.appendChild(outer);
+    });
+  }
+  wrap.replaceChildren(frag);
+}
+
+async function initQuranOfflineState(){
+  const keys = await quranDB.keys();
+  if(Array.isArray(keys)) keys.forEach(k=>{ const n = Number(k); if(n >= 1 && n <= 114) offlineSurahSet.add(n); });
+  /* Migrate any legacy localStorage surah caches into IndexedDB */
+  for(let n = 1; n <= 114; n++){
+    try{
+      const raw = store.get(`quran_surah_${n}`);
+      if(raw){
+        const parsed = JSON.parse(raw);
+        if(parsed?.ayat?.length){
+          offlineSurahSet.add(n);
+          quranDB.put(parsed);
+        }
+      }
+    }catch(e){}
+  }
+  updateQuranOfflineUI();
+  renderSurahs($('surah-search')?.value||'');
+}
+
+async function loadSurahList(){
+  const status = $('quran-status');
+  if(status) status.textContent = '114 surah lengkap siap dibaca (terjemahan Kemenag). Ketuk surah untuk membuka ayatnya.';
+  try{
+    const cached = JSON.parse(store.get('quran_surahs_v2')||'null');
+    if(Array.isArray(cached) && cached.length >= 114){
+      surahList = cached;
+      renderSurahs($('surah-search')?.value||'');
+      return;
+    }
+  }catch(e){}
+  try{
+    const res = await fetch('https://equran.id/api/v2/surat');
+    if(!res.ok) throw new Error('http');
+    const json = await res.json();
+    if(Array.isArray(json?.data) && json.data.length >= 114){
+      surahList = json.data.map(s=>({
+        nomor:s.nomor, nama:s.nama, namaLatin:s.namaLatin,
+        jumlahAyat:s.jumlahAyat, tempatTurun:s.tempatTurun, arti:s.arti
+      }));
+      store.set('quran_surahs_v2', JSON.stringify(surahList));
+      renderSurahs($('surah-search')?.value||'');
+    }
+  }catch(e){}
+}
+
+function stripLeadingBismillah(text){
+  return String(text||'').replace(/^\uFEFF/, '').replace(/^بِسْمِ\s+ٱ?للّٰ?َ?هِ\s+ٱ?لرَّحْمَٰ?نِ\s+ٱ?لرَّحِي?مِ\s*/,'').trim();
+}
+
+async function fetchSurahFromApi(nomor){
+  const meta = surahList.find(s=>s.nomor===nomor) || {nomor,namaLatin:`Surah ${nomor}`,nama:'',arti:'',jumlahAyat:0,tempatTurun:''};
+  /* Primary: equran.id (Kemenag + Latin + Audio) */
+  try{
+    const res = await fetch(`https://equran.id/api/v2/surat/${nomor}`);
+    if(res.ok){
+      const json = await res.json();
+      if(json?.data?.ayat?.length) return json.data;
+    }
+  }catch(e){}
+  /* Fallback: alquran.cloud (Arabic Uthmani + Latin + Indonesian) */
+  const res2 = await fetch(`https://api.alquran.cloud/v1/surah/${nomor}/editions/quran-uthmani,en.transliteration,id.indonesian`);
+  if(!res2.ok) throw new Error('all-failed');
+  const json2 = await res2.json();
+  const eds = Array.isArray(json2?.data) ? json2.data : [];
+  const arEd = eds.find(e=>e.edition?.identifier==='quran-uthmani') || eds[0];
+  const ltEd = eds.find(e=>e.edition?.identifier==='en.transliteration');
+  const idEd = eds.find(e=>e.edition?.identifier==='id.indonesian');
+  if(!arEd?.ayahs?.length) throw new Error('empty');
+  return {
+    nomor,
+    nama: meta.nama || arEd.name || '',
+    namaLatin: meta.namaLatin || arEd.englishName || `Surah ${nomor}`,
+    jumlahAyat: arEd.numberOfAyahs || arEd.ayahs.length,
+    tempatTurun: meta.tempatTurun || '',
+    arti: meta.arti || '',
+    ayat: arEd.ayahs.map((a, idx)=>({
+      nomorAyat: a.numberInSurah || (idx + 1),
+      teksArab: (idx === 0 && nomor !== 1 && nomor !== 9) ? stripLeadingBismillah(a.text) : String(a.text||'').replace(/^\uFEFF/, ''),
+      teksLatin: ltEd?.ayahs?.[idx]?.text || '',
+      teksIndonesia: idEd?.ayahs?.[idx]?.text || ''
+    }))
+  };
+}
+
+function renderSurahData(data){
+  $('detail-surah-title').textContent = `${data.nomor}. ${data.namaLatin}`;
+  const barT = $('detail-surah-bar-title'); if(barT) barT.textContent = `${data.nomor}. ${data.namaLatin}`;
+  $('detail-surah-arabic').textContent = data.nama || '';
+  $('detail-surah-arti').textContent = data.arti || '';
+  $('detail-surah-meta').textContent = `${data.jumlahAyat || (data.ayat||[]).length} ayat • ${data.tempatTurun || ''}`;
+  $('detail-surah-bismillah').classList.toggle('hidden', data.nomor === 1 || data.nomor === 9);
+  syncDetailPinBtn();
+  const audioUrl = data.audioFull && (data.audioFull['05'] || data.audioFull['01'] || Object.values(data.audioFull)[0]);
+  const bar = $('quran-audio-bar');
+  if(audioUrl && safeUrl(audioUrl)){
+    bar.classList.remove('hidden');
+    if(!quranPlaying) quranAudio.src = safeUrl(audioUrl);
+    $('quran-audio-label').textContent = `Murottal ${data.namaLatin}`;
+    if(!quranPlaying) $('quran-audio-btn').textContent = '▶ Putar';
+  }else{
+    bar.classList.add('hidden');
+    if(!quranPlaying) quranAudio.removeAttribute('src');
+  }
+  const wrap = $('detail-surah-ayat');
+  const frag = document.createDocumentFragment();
+  const totalAyat = data.jumlahAyat || (data.ayat||[]).length;
+  (data.ayat || []).forEach(a=>{
+    const isLast = lastRead && lastRead.nomor === data.nomor && lastRead.ayat === a.nomorAyat;
+    const card = document.createElement('div'); card.className=`ayah-card${isLast?' last-read-hl':''}`;
+    card.id = `ayah-node-${a.nomorAyat}`;
+    const head = document.createElement('div'); head.className='ayah-head';
+    const no = document.createElement('span'); no.className='ayah-no'; no.textContent = a.nomorAyat;
+    const mark = document.createElement('button'); mark.type='button';
+    mark.className = `ayah-mark-btn${isLast?' marked':''}`;
+    mark.textContent = isLast ? '✓ Terakhir Dibaca' : 'Tandai';
+    mark.onclick = ()=>{
+      saveLastRead(data.nomor, data.namaLatin, a.nomorAyat, totalAyat);
+      wrap.querySelectorAll('.ayah-card').forEach(el=>el.classList.remove('last-read-hl'));
+      wrap.querySelectorAll('.ayah-mark-btn').forEach(el=>{ el.classList.remove('marked'); el.textContent='Tandai'; });
+      card.classList.add('last-read-hl'); mark.classList.add('marked'); mark.textContent='✓ Terakhir Dibaca';
+      banner(`Ditandai: ${data.namaLatin} ayat ${a.nomorAyat}`, true);
+    };
+    head.append(no, mark);
+    const ar = document.createElement('p'); ar.className='ayah-arab'; ar.dir='rtl'; ar.lang='ar'; ar.textContent = a.teksArab;
+    const lt = document.createElement('p'); lt.className='ayah-latin'; lt.textContent = a.teksLatin || '';
+    const tr = document.createElement('p'); tr.className='ayah-arti'; tr.textContent = a.teksIndonesia || '';
+    card.append(head, ar, lt, tr);
+    frag.appendChild(card);
+  });
+  wrap.replaceChildren(frag);
+  $('prev-surah-btn').disabled = data.nomor <= 1;
+  $('next-surah-btn').disabled = data.nomor >= 114;
+  if(pendingScrollAyat){
+    const targetAyat = pendingScrollAyat; pendingScrollAyat = null;
+    setTimeout(()=>{
+      const node = $(`ayah-node-${targetAyat}`);
+      if(node && mainEl()){
+        const top = node.getBoundingClientRect().top - mainEl().getBoundingClientRect().top + mainEl().scrollTop - 68;
+        mainEl().scrollTo({top:Math.max(0,top),behavior:'smooth'});
+      }
+    }, 120);
+  }
+}
+
+async function openSurah(nomor, meta, scrollToAyat=null){
+  stopQuranAudio(); stopAudio();
+  currentSurahNomor = nomor;
+  pendingScrollAyat = scrollToAyat || null;
+  const info = meta || surahList.find(s=>s.nomor===nomor) || {nomor,namaLatin:`Surah ${nomor}`,nama:'',arti:'',jumlahAyat:0,tempatTurun:''};
+  $('detail-surah-title').textContent = `${info.nomor}. ${info.namaLatin}`;
+  const barT = $('detail-surah-bar-title'); if(barT) barT.textContent = `${info.nomor}. ${info.namaLatin}`;
+  $('detail-surah-arabic').textContent = info.nama || '';
+  $('detail-surah-arti').textContent = info.arti || '';
+  $('detail-surah-meta').textContent = info.jumlahAyat ? `${info.jumlahAyat} ayat • ${info.tempatTurun||''}` : '';
+  $('detail-surah-bismillah').classList.add('hidden');
+  $('quran-audio-bar').classList.add('hidden');
+  $('prev-surah-btn').disabled = nomor <= 1;
+  $('next-surah-btn').disabled = nomor >= 114;
+  syncDetailPinBtn();
+  if(!lastRead || lastRead.nomor !== nomor){
+    saveLastRead(nomor, info.namaLatin, scrollToAyat || 1, info.jumlahAyat || 0);
+  }
+  nav.open('tab-surah-detail');
+
+  const idbData = await quranDB.get(nomor);
+  if(idbData?.ayat?.length){
+    if(currentSurahNomor === nomor) renderSurahData(idbData);
+    return;
+  }
+  if(BUILTIN_AYAT[nomor]){
+    renderSurahData(BUILTIN_AYAT[nomor]);
+    if(navigator.onLine){
+      fetchSurahFromApi(nomor).then(async d=>{
+        if(await quranDB.put(d)){ offlineSurahSet.add(nomor); updateQuranOfflineUI(); }
+        if(currentSurahNomor === nomor && !quranPlaying) renderSurahData(d);
+      }).catch(()=>{});
+    }
+    return;
+  }
+  const wrap = $('detail-surah-ayat');
+  wrap.innerHTML = '<div class="muted center" style="padding:24px">Memuat ayat surah…</div>';
+  try{
+    const d = await fetchSurahFromApi(nomor);
+    if(await quranDB.put(d)){
+      offlineSurahSet.add(nomor);
+      updateQuranOfflineUI();
+      renderSurahs($('surah-search')?.value||'');
+    }
+    if(currentSurahNomor === nomor) renderSurahData(d);
+  }catch(e){
+    if(currentSurahNomor === nomor){
+      wrap.innerHTML = '';
+      const box = document.createElement('div'); box.className='muted center'; box.style.padding='22px 12px';
+      const p = document.createElement('p'); p.textContent = 'Gagal memuat ayat surah. Periksa koneksi internet, lalu coba lagi.';
+      const retry = document.createElement('button'); retry.type='button'; retry.className='btn emerald'; retry.style.marginTop='12px';
+      retry.textContent = 'Coba Lagi';
+      retry.onclick = ()=>openSurah(nomor, info);
+      box.append(p, retry);
+      wrap.appendChild(box);
+    }
+  }
+}
+
+async function downloadAllSurahs(){
+  const btn = $('download-quran-btn');
+  const info = $('quran-offline-info');
+  const pWrap = $('quran-progress-wrap');
+  const pFill = $('quran-progress-fill');
+  if(quranDownloading){
+    quranCancelDownload = true;
+    if(btn) btn.textContent = 'Membatalkan…';
+    return;
+  }
+  const missing = [];
+  for(let n = 1; n <= 114; n++){
+    const has = await quranDB.get(n);
+    if(!has?.ayat?.length) missing.push(n);
+  }
+  if(!missing.length){
+    for(let n = 1; n <= 114; n++) offlineSurahSet.add(n);
+    updateQuranOfflineUI();
+    renderSurahs($('surah-search')?.value||'');
+    banner('Semua 114 surah sudah tersimpan offline.', true);
+    return;
+  }
+  quranDownloading = true;
+  quranCancelDownload = false;
+  if(btn){ btn.textContent = 'Batal'; btn.disabled = false; }
+  if(pWrap) pWrap.classList.remove('hidden');
+  let done = 114 - missing.length, failed = 0, idx = 0;
+  const setProgress = ()=>{
+    if(info) info.textContent = `Mengunduh… ${done} / 114 surah`;
+    if(pFill) pFill.style.width = `${Math.round((done / 114) * 100)}%`;
+  };
+  setProgress();
+  const workers = Array.from({length:4}, async ()=>{
+    while(idx < missing.length && !quranCancelDownload){
+      const n = missing[idx++];
+      try{
+        const d = await fetchSurahFromApi(n);
+        if(await quranDB.put(d)){
+          offlineSurahSet.add(n);
+          done++;
+        }else{
+          failed++;
+        }
+      }catch(e){
+        failed++;
+      }
+      setProgress();
+    }
+  });
+  await Promise.all(workers);
+  quranDownloading = false;
+  if(pWrap) pWrap.classList.add('hidden');
+  updateQuranOfflineUI();
+  renderSurahs($('surah-search')?.value||'');
+  if(quranCancelDownload) banner(`Unduhan dihentikan (${done}/114 surah tersimpan).`);
+  else if(failed) banner(`${done}/114 surah tersimpan. ${failed} surah gagal, coba lagi nanti.`);
+  else banner('Alhamdulillah, semua 114 surah siap dibaca offline!', true);
+}
+
+/* Interactive flat drag-scrub tab bar (5 tabs) */
+function initLiquidTabBar(){
+  const tabsEl = $('tabs'), pill = $('pill');
+  const TOTAL = TAB_NAMES.length;
+  let dragging = false, startX = 0, moved = false;
+  const idxFromClientX = cx => {
+    const r = tabsEl.getBoundingClientRect();
+    const rel = clamp((cx - r.left) / r.width, 0, 0.9999);
+    return { idx: Math.floor(rel * TOTAL), pct: rel * (TOTAL * 100) - 50 };
+  };
+  tabsEl.addEventListener('pointerdown', e=>{
+    if(e.button && e.button !== 0) return;
+    dragging = true; moved = false; startX = e.clientX;
+  });
+  tabsEl.addEventListener('pointermove', e=>{
+    if(!dragging) return;
+    if(!moved && Math.abs(e.clientX - startX) > 8){
+      moved = true; pill.classList.add('dragging');
+      tabsEl.setPointerCapture?.(e.pointerId);
+    }
+    if(moved){
+      const { pct } = idxFromClientX(e.clientX);
+      pill.style.transform = `translate3d(${clamp(pct,0,(TOTAL-1)*100)}%,0,0)`;
+    }
+  });
+  const endDrag = e=>{
+    if(!dragging) return;
+    dragging = false; pill.classList.remove('dragging');
+    if(moved){
+      const { idx } = idxFromClientX(e.clientX);
+      pill.style.transform = `translate3d(${idx*100}%,0,0)`;
+      nav.tab(idx);
+    }else{
+      pill.style.transform = `translate3d(${nav.tabIndex*100}%,0,0)`;
+    }
+  };
+  tabsEl.addEventListener('pointerup', endDrag);
+  tabsEl.addEventListener('pointercancel', endDrag);
+}
+
+function applyArabScale(scale){
+  const s = clamp(parseFloat(scale) || 1, 0.8, 1.6);
+  document.documentElement.style.setProperty('--arab-scale', String(s));
+  store.set('arab_scale', String(s));
+  document.querySelectorAll('#arab-font-pills .font-pill').forEach(btn=>{
+    btn.classList.toggle('on', Math.abs(parseFloat(btn.dataset.scale) - s) < 0.05);
+  });
+}
+
+function updateOfflineStorageInfo(){
+  const el = $('offline-storage-info');
+  if(!el) return;
+  el.textContent = `Al-Qur'an: ${offlineSurahSet.size}/114 surah • Hadist: ${savedHadistKeys.size} tersimpan`;
+}
+
+function applyTheme(dark){
+  document.documentElement.classList.toggle('light', !dark);
+  document.body.classList.toggle('light', !dark);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0c1513' : '#e9eef5');
+}
+
+window.addEventListener('DOMContentLoaded', ()=>{
+  const savedTheme = store.get('theme');
+  const darkPref = savedTheme ? savedTheme === 'dark' : !(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
+  applyTheme(darkPref);
+  $('theme-toggle').checked = darkPref;
+  $('theme-toggle').onchange = e=>{
+    const dark = e.target.checked; store.set('theme', dark?'dark':'light'); applyTheme(dark);
+  };
+
+  /* Font Arab, Latin & Terjemahan settings */
+  applyArabScale(store.get('arab_scale') || '1');
+  document.querySelectorAll('#arab-font-pills .font-pill').forEach(btn=>{
+    btn.onclick = ()=>applyArabScale(btn.dataset.scale);
+  });
+  $('quran-font-dec').onclick = ()=>{
+    const cur = parseFloat(store.get('arab_scale')||'1');
+    applyArabScale(Math.max(0.85, Math.round((cur - 0.15)*100)/100));
+  };
+  $('quran-font-inc').onclick = ()=>{
+    const cur = parseFloat(store.get('arab_scale')||'1');
+    applyArabScale(Math.min(1.45, Math.round((cur + 0.15)*100)/100));
+  };
+  const showLatin = store.get('quran_show_latin') !== 'false';
+  $('latin-toggle').checked = showLatin;
+  document.body.classList.toggle('hide-latin', !showLatin);
+  $('latin-toggle').onchange = e=>{
+    store.set('quran_show_latin', String(e.target.checked));
+    document.body.classList.toggle('hide-latin', !e.target.checked);
+  };
+  const showArti = store.get('quran_show_arti') !== 'false';
+  $('arti-toggle').checked = showArti;
+  document.body.classList.toggle('hide-arti', !showArti);
+  $('arti-toggle').onchange = e=>{
+    store.set('quran_show_arti', String(e.target.checked));
+    document.body.classList.toggle('hide-arti', !e.target.checked);
+  };
+
+  /* Calculation settings */
+  const prefs = getCalcPrefs();
+  $('calc-method-select').value = prefs.mKey;
+  $('asr-mazhab-select').value = prefs.mazhab;
+  $('ikhtiyat-select').value = String(prefs.ikhtiyat);
+  const onCalcChange = ()=>{ _cache.key = ''; listKey = ''; updateFormulaInfo(); tick(); scheduleNativeNotifications(); banner('Perhitungan jadwal salat diperbarui.', true); };
+  $('calc-method-select').onchange = e=>{ store.set('calc_method', e.target.value); onCalcChange(); };
+  $('asr-mazhab-select').onchange = e=>{ store.set('asr_mazhab', e.target.value); onCalcChange(); };
+  $('ikhtiyat-select').onchange = e=>{ store.set('prayer_ikhtiyat', e.target.value); onCalcChange(); };
+  updateFormulaInfo();
+
+  /* Notification & Azan settings */
+  $('sound-toggle').checked = store.get('prayer_sound_enabled') === 'true';
+  $('sound-toggle').onchange = e=>{
+    store.set('prayer_sound_enabled', String(e.target.checked));
+    if(!e.target.checked) stopAudio();
+    scheduleNativeNotifications();
+  };
+  $('pre-azan-toggle').checked = store.get('pre_azan_enabled') === 'true';
+  $('pre-azan-toggle').onchange = e=>{
+    store.set('pre_azan_enabled', String(e.target.checked));
+    scheduleNativeNotifications();
+    banner(e.target.checked ? 'Pengingat 10 menit sebelum salat diaktifkan.' : 'Pengingat 10 menit dimatikan.', e.target.checked);
+  };
+  $('test-notif-btn').onclick = ()=>{
+    const d = new Date(), c = getDayCache(d);
+    const next = c.all.find(x=>x.t > d.getTime()) || {key:'Fajr',label:'Subuh',t:d.getTime()};
+    const call = PRAYER_CALLS[next.key];
+    banner(call ? `${call.title} ${call.body(hm(next.t), place.name)}` : `Waktu ${next.label} telah tiba!`, true);
+  };
+  document.addEventListener('pointerdown', ()=>{ try{ if(audioCtx && audioCtx.state==='suspended') audioCtx.resume().catch(()=>{}); }catch(e){} }, {capture:true,passive:true});
+
+  renderAzanList();
+  $('stop-sound-btn').onclick = ()=>{ stopAudio(); banner('Audio dihentikan.'); };
+  $('test-azan-btn').onclick = ()=>{
+    const key = selectedPreset();
+    $('test-azan-info').textContent = `Memutar tes: ${azanMeta(key).name}`;
+    playSound(key, true);
+  };
+  $('test-stop-btn').onclick = ()=>{ stopAudio(); $('test-azan-info').textContent = 'Tes dihentikan.'; };
+
+  $('custom-audio-input').onchange = async e=>{
+    const file = e.target.files[0]; e.target.value = '';
+    if(!file) return;
+    if(file.type && !file.type.startsWith('audio/')){ banner('File harus berupa audio.'); return; }
+    if(file.size > 5*1024*1024){ banner('Ukuran audio maksimal 5MB.'); return; }
+    const blob = file.slice(0, file.size, file.type || 'audio/mpeg');
+    setCustom(blob, file.name);
+    store.set('prayer_azan_preset','custom');
+    renderAzanList();
+    try{
+      await audioDB('readwrite', s=>s.put({blob, name:file.name, type:file.type||'audio/mpeg'}, 'custom'));
+      banner(`Audio disimpan & dipilih: ${file.name}`, true);
+    }catch(err){ banner('Audio dipakai, tetapi gagal disimpan.'); }
+  };
+  $('reset-audio-btn').onclick = async ()=>{
+    setCustom(null);
+    try{ await audioDB('readwrite', s=>s.delete('custom')); banner('File kustom dihapus.'); }
+    catch(err){ banner('Gagal menghapus file tersimpan.'); }
+  };
+  audioDB('readonly', s=>s.get('custom')).then(res=>{
+    if(!res || customUrl) return;
+    if(res instanceof Blob) setCustom(res, res.name || 'Audio kustom');
+    else if(res.blob instanceof Blob) setCustom(res.blob, res.name);
+  }).catch(()=>{});
+
+  document.querySelectorAll('.tab').forEach((t,i)=>{
+    t.setAttribute('role','tab');
+    t.addEventListener('click', ()=>nav.tab(i));
+  });
+  nav.syncTab(0);
+  initLiquidTabBar();
+
+  $('locate-btn').onclick = ()=>nav.open('tab-lokasi');
+  $('change-loc').onclick = ()=>nav.open('tab-lokasi');
+  $('back-from-lokasi-btn').onclick = ()=>nav.back('tab-setelan');
+  $('open-dev-info-btn').onclick = ()=>nav.open('tab-dev-info');
+  $('back-from-dev-btn').onclick = ()=>nav.back('tab-setelan');
+  $('use-gps-btn').onclick = async ()=>{
+    const btn = $('use-gps-btn'); btn.disabled = true; $('gps-status').textContent = 'Mencari lokasi...';
+    try{
+      const p = await getNativeLocation();
+      $('gps-status').textContent = 'Lokasi HP berhasil dipakai.';
+      setPlace('Lokasi saya', p.coords.latitude, p.coords.longitude);
+    }catch(e){
+      $('gps-status').textContent = e?.message==='denied'
+        ? 'Izin lokasi ditolak. Aktifkan di pengaturan HP.'
+        : 'Gagal mengambil lokasi. Pastikan GPS aktif lalu coba lagi.';
+    }finally{ btn.disabled = false; }
+  };
+  $('city-search').oninput = debounce(e=>renderCities(e.target.value), 120);
+  renderCities();
+  $('save-manual-btn').onclick = ()=>{
+    const lat = parseFloat(String($('manual-lat').value).replace(',','.'));
+    const lng = parseFloat(String($('manual-lng').value).replace(',','.'));
+    const name = $('manual-name').value.trim().slice(0,40) || 'Lokasi manual';
+    if(!Number.isFinite(lat)||!Number.isFinite(lng)||lat<-90||lat>90||lng<-180||lng>180){
+      banner('Latitude harus -90 s.d. 90 dan longitude -180 s.d. 180.'); return;
+    }
+    setPlace(name, lat, lng);
+  };
+
+  renderList('doa-salat', DOA_SALAT); renderList('doa-harian', DOA_HARIAN); renderList('hadist', HADIST);
+  $('doa-salat-search').oninput = debounce(e=>renderList('doa-salat', DOA_SALAT, e.target.value), 120);
+  $('doa-harian-search').oninput = debounce(e=>renderList('doa-harian', DOA_HARIAN, e.target.value), 120);
+  $('hadist-search').oninput = debounce(e=>renderList('hadist', HADIST, e.target.value), 120);
+
+  /* Berita Islam Terkini */
+  try{
+    const cachedNews = JSON.parse(store.get('islamic_news_cache')||'null');
+    if(cachedNews && Array.isArray(cachedNews.items) && cachedNews.items.length){
+      newsItems = cachedNews.items;
+    }
+  }catch(e){}
+  renderNews();
+  $('refresh-news-btn').onclick = ()=>refreshIslamicNews(true);
+  $('back-from-berita-btn').onclick = ()=>nav.back('tab-home');
+  refreshIslamicNews(false);
+
+  /* Hadist Lengkap (Pilihan / Server Online / Tersimpan) */
+  populateHadistBooks();
+  initHadistOffline();
+  $('hmode-pilihan').onclick = ()=>setHadistMode('pilihan');
+  $('hmode-online').onclick = ()=>setHadistMode('online');
+  $('hmode-saved').onclick = ()=>setHadistMode('saved');
+  $('hadist-book-select').onchange = e=>{
+    currentHadistBook = e.target.value;
+    $('hadist-save-arbain-btn')?.classList.toggle('hidden', currentHadistBook !== 'arbain');
+    $('hadist-online-search').value = '';
+    renderOnlineHadist('');
+    if(!(onlineHadistCache[currentHadistBook]||[]).length) loadMoreOnlineHadist(5);
+  };
+  $('hadist-go-num-btn').onclick = async ()=>{
+    const num = parseInt($('hadist-num-input').value, 10);
+    const book = HADIST_BOOKS.find(b=>b.slug===currentHadistBook);
+    if(!book || !Number.isFinite(num) || num < 1 || num > book.total){
+      banner(`Masukkan nomor hadist 1 s.d. ${book?.total||1}.`); return;
+    }
+    const status = $('hadist-online-status');
+    if(status) status.textContent = `Membuka ${book.name} No. ${num}…`;
+    try{
+      const item = await fetchSingleHadist(book.slug, num);
+      const list = onlineHadistCache[book.slug] || (onlineHadistCache[book.slug] = []);
+      if(!list.some(x=>x.no===item.no)){ list.push(item); list.sort((a,b)=>a.no-b.no); }
+      renderOnlineHadist($('hadist-online-search')?.value||'');
+      showDetail('hadist', item);
+      if(status) status.textContent = `${book.name} No. ${num} dimuat.`;
+    }catch(e){
+      if(status) status.textContent = 'Gagal memuat nomor hadist. Cek koneksi internet.';
+      banner('Gagal terhubung ke server hadist.');
+    }
+  };
+  $('hadist-online-search').oninput = debounce(e=>renderOnlineHadist(e.target.value), 120);
+  $('hadist-saved-search').oninput = debounce(e=>renderSavedHadist(e.target.value), 120);
+  $('hadist-load-more-btn').onclick = ()=>loadMoreOnlineHadist(10);
+  $('hadist-save-arbain-btn').onclick = saveAllArbainOffline;
+  $('hadist-save-toggle-btn').onclick = async ()=>{
+    if(!activeDetailHadist) return;
+    const key = activeDetailHadist.cacheKey;
+    if(savedHadistKeys.has(key)){
+      await hadistDB.del(key);
+      savedHadistKeys.delete(key);
+      savedHadistList = savedHadistList.filter(x=>x.cacheKey!==key);
+      banner('Hadist dihapus dari offline.');
+    }else{
+      if(await hadistDB.put(activeDetailHadist)){
+        savedHadistKeys.add(key);
+        savedHadistList.push(activeDetailHadist);
+        banner('Hadist tersimpan untuk dibaca offline!', true);
+      }
+    }
+    updateHadistSaveBtn();
+    renderSavedHadist($('hadist-saved-search')?.value||'');
+    renderOnlineHadist($('hadist-online-search')?.value||'');
+    updateOfflineStorageInfo();
+  };
+
+  /* Al-Qur'an */
+  loadQuranBookmarks();
+  renderLastReadCard();
+  renderPinnedSurahs();
+  renderSurahs();
+  initQuranOfflineState().then(updateOfflineStorageInfo);
+  loadSurahList();
+  $('quran-last-read-btn').onclick = ()=>{
+    if(lastRead) openSurah(lastRead.nomor, surahList.find(s=>s.nomor===lastRead.nomor), lastRead.ayat);
+  };
+  $('detail-surah-pin-btn').onclick = ()=>{ if(currentSurahNomor) togglePinSurah(currentSurahNomor); };
+  $('download-quran-btn').onclick = async ()=>{ await downloadAllSurahs(); updateOfflineStorageInfo(); };
+  $('surah-search').oninput = debounce(e=>renderSurahs(e.target.value), 120);
+  $('back-to-quran-btn').onclick = ()=>{ stopQuranAudio(); nav.back('tab-alquran'); };
+  $('quran-audio-btn').onclick = ()=>{
+    if(quranPlaying){ stopQuranAudio(); return; }
+    stopAudio();
+    if(!quranAudio.src) return;
+    quranAudio.play().then(()=>{
+      quranPlaying = true;
+      $('quran-audio-btn').textContent = '■ Stop';
+    }).catch(()=>{ banner('Gagal memutar murottal. Pastikan terhubung ke internet.'); });
+  };
+  $('prev-surah-btn').onclick = ()=>{ if(currentSurahNomor && currentSurahNomor > 1) openSurah(currentSurahNomor - 1); };
+  $('next-surah-btn').onclick = ()=>{ if(currentSurahNomor && currentSurahNomor < 114) openSurah(currentSurahNomor + 1); };
+
+  /* Clear offline cache with inline 2-step confirmation */
+  let clearArmed = false;
+  $('clear-cache-btn').onclick = async ()=>{
+    if(!clearArmed){
+      clearArmed = true;
+      $('clear-cache-btn').textContent = 'Yakin?';
+      $('clear-cache-cancel').classList.remove('hidden');
+      return;
+    }
+    clearArmed = false;
+    $('clear-cache-btn').textContent = 'Hapus';
+    $('clear-cache-cancel').classList.add('hidden');
+    await hadistDB.clear();
+    savedHadistList = []; savedHadistKeys.clear();
+    renderSavedHadist('');
+    await quranDB.clear();
+    try{ for(let n=1; n<=114; n++) localStorage.removeItem(`quran_surah_${n}`); }catch(e){}
+    offlineSurahSet.clear();
+    Object.keys(BUILTIN_AYAT).map(Number).forEach(n=>offlineSurahSet.add(n));
+    updateQuranOfflineUI();
+    renderSurahs($('surah-search')?.value||'');
+    updateOfflineStorageInfo();
+    banner('Cache offline berhasil dibersihkan.', true);
+  };
+  $('clear-cache-cancel').onclick = ()=>{
+    clearArmed = false;
+    $('clear-cache-btn').textContent = 'Hapus';
+    $('clear-cache-cancel').classList.add('hidden');
+  };
+
+  function runGlobalSearch(){
+    const input = $('global-search'), raw = input.value, q = raw.trim().toLowerCase();
+    if(!q) return;
+    input.blur();
+    const targets = [['doa-salat',DOA_SALAT,'tab-doa-salat-list'],['doa-harian',DOA_HARIAN,'tab-doa-harian-list'],['hadist',HADIST,'tab-hadist']];
+    const hit = targets.find(([,data])=>data.some(d=>matchText(d).includes(q)));
+    if(hit){
+      const [kind, data, panel] = hit;
+      $(`${kind}-search`).value = raw; renderList(kind, data, raw);
+      if(kind==='hadist') nav.tab(1); else nav.open(panel);
+      return;
+    }
+    if(surahList.some(s=>`${s.nomor} ${s.namaLatin} ${s.arti}`.toLowerCase().includes(q))){
+      $('surah-search').value = raw; renderSurahs(raw);
+      nav.tab(2);
+      return;
+    }
+    banner(`"${raw.trim()}" tidak ditemukan di doa, hadist, maupun surah.`);
+  }
+  $('global-search').addEventListener('input', e=>{ $('global-search-clear').classList.toggle('hidden', !e.target.value); });
+  $('global-search').addEventListener('keydown', e=>{ if(e.key==='Enter' && !e.isComposing && e.keyCode!==229) runGlobalSearch(); });
+  $('global-search-go').onclick = runGlobalSearch;
+  $('global-search-clear').onclick = ()=>{ $('global-search').value=''; $('global-search-clear').classList.add('hidden'); $('global-search').focus(); };
+
+  $('back-from-doa-salat-btn').onclick = ()=>nav.back('tab-home');
+  $('back-from-doa-harian-btn').onclick = ()=>nav.back('tab-home');
+  $('back-to-doa-list-btn').onclick = ()=>nav.back('tab-home');
+  $('back-to-hadist-btn').onclick = ()=>nav.back('tab-hadist');
+
+  document.querySelectorAll('.menu-item, .cat-row').forEach(btn=>{
+    btn.onclick = ()=>{
+      const { openList, tabJump, scroll, focus } = btn.dataset;
+      if(openList){ nav.open(openList==='doa-salat'?'tab-doa-salat-list':'tab-doa-harian-list'); }
+      else if(tabJump){
+        const idx = TAB_NAMES.indexOf(tabJump); if(idx>=0) nav.tab(idx);
+        if(focus){ setTimeout(()=>{ const el = $(focus); if(el && mainEl()){ const top = el.getBoundingClientRect().top - mainEl().getBoundingClientRect().top + mainEl().scrollTop - 10; mainEl().scrollTo({top:Math.max(0,top),behavior:'smooth'}); } }, 60); }
+      }else if(scroll){
+        if(scroll==='top'){ mainEl()?.scrollTo({top:0,behavior:'smooth'}); return; }
+        const el = $(scroll);
+        if(el && mainEl()){
+          const top = el.getBoundingClientRect().top - mainEl().getBoundingClientRect().top + mainEl().scrollTop - 8;
+          mainEl().scrollTo({top:Math.max(0,top),behavior:'smooth'});
+        }
+      }
+    };
+  });
+
+  const compass = initCompass();
+  onPanelChange = id => {
+    if(id==='tab-kiblat') compass.resume(); else compass.pause();
+    if(id!=='tab-surah-detail') stopQuranAudio();
+  };
+
+  const App = plugin('App');
+  const handleHardwareBack = (fromPopState)=>{
+    if(quranPlaying){
+      stopQuranAudio();
+      if(fromPopState) nav._pushState(currentPanelId);
+      return true;
+    }
+    if(activeAzanKey){
+      stopAudio();
+      if(fromPopState) nav._pushState(currentPanelId);
+      return true;
+    }
+    if(nav.stack.length > 1){
+      nav.back();
+      if(fromPopState) nav._pushState(currentPanelId);
+      return true;
+    }
+    if(currentPanelId !== 'tab-home'){
+      nav.tab(0);
+      return true;
+    }
+    const now = Date.now();
+    if(now - nav.lastBackPress < 2000){
+      if(App && typeof App.exitApp === 'function') App.exitApp();
+      return false;
+    }
+    nav.lastBackPress = now;
+    banner('Tekan kembali sekali lagi untuk keluar.');
+    if(fromPopState) nav._pushState('tab-home');
+    return true;
+  };
+  nav._replaceState('tab-home');
+  nav._pushState('tab-home');
+  window.addEventListener('popstate', ()=>{ handleHardwareBack(true); });
+  if(App){
+    App.addListener('backButton', ()=>{ handleHardwareBack(false); });
+  }
+
+  renderStreak();
+  applyPlace(); tick(); startTicker(); scheduleNativeNotifications();
+  document.addEventListener('visibilitychange', ()=>{
+    document.body.classList.toggle('page-hidden', document.hidden);
+    if(document.hidden){ stopTicker(); compass.pause(); }
+    else{ tick(); startTicker(); scheduleNativeNotifications(); if(currentPanelId==='tab-kiblat') compass.resume(); }
+  });
+  window.addEventListener('online', ()=>{ banner('Kembali online.', true); refreshIslamicNews(false); loadSurahList(); });
+  window.addEventListener('offline', ()=>banner('Offline — jadwal tetap berjalan.'));
+});
+</script>
+</body>
+</html>
